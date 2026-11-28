@@ -1,0 +1,46 @@
+﻿@model List<ResultVeterinerDto>
+
+<section class="section" id="veterinerler">
+    <div class="site-px">
+        <div class="section-head">
+            <span class="eyebrow">Klinik Kadromuz</span>
+            <h2 class="section-title">Uzman Veteriner Hekimlerimiz</h2>
+            <p class="section-desc">Alanında uzman, sevgi dolu hekimlerimizle dostunuz emin ellerde.</p>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-box"><span class="material-symbols-outlined">stethoscope</span>Henüz veteriner eklenmemiş.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var v = Model[i];
+                    var ton = i % 2 == 0 ? "teal" : "blue";
+                    var basHarf = $"{v.Ad.Substring(0, 1)}{v.Soyad.Substring(0, 1)}".ToUpper();
+
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="vk-card vet-card">
+                            <div>
+                                <div class="vet-avatar @ton">@basHarf</div>
+                                <h3>@v.AdSoyad</h3>
+                                <div class="vet-clinic"><span class="material-symbols-outlined">domain</span>@v.KlinikAd</div>
+                            </div>
+                            <div>
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    @foreach (var u in v.Uzmanliklar)
+                                    {
+                                        <span class="pill pill-muted">@u</span>
+                                    }
+                                </div>
+                                <a asp-controller="Hesap" asp-action="Login" class="vet-btn @ton">Randevu Seç</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,73 @@
+﻿@model LoginDto
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="auth-section">
+    <div class="container" style="max-width: 980px;">
+        <div class="auth-card">
+            <div class="row g-0">
+                <!-- Sol tanıtım alanı -->
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="auth-side">
+                        <div class="d-flex align-items-center gap-2 fw-bold fs-5">
+                            <i class="bi bi-heart-pulse-fill"></i> VetKlinik
+                        </div>
+                        <div class="position-relative" style="z-index: 1;">
+                            <h3 class="mb-3">Tekrar hoş geldiniz!</h3>
+                            <p class="opacity-75 mb-4">Hesabınıza giriş yaparak dostlarınızın bilgilerine ve randevularınıza ulaşabilirsiniz.</p>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Online randevu</div>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Aşı takvimi takibi</div>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Muayene geçmişi</div>
+                        </div>
+                        <small class="opacity-75 position-relative" style="z-index: 1;">Veteriner hekimler de bu sayfadan giriş yapar.</small>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="col-lg-7">
+                    <div class="auth-form">
+                        <h2 class="mb-1">Giriş Yap</h2>
+                        <p class="text-muted mb-4">
+                            Hesabınız yok mu? <a asp-action="Register" class="fw-semibold text-decoration-none" style="color: var(--brand-dark);">Hemen kayıt olun</a>
+                        </p>
+
+                        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <div class="input-icon">
+                                    <i class="bi bi-envelope"></i>
+                                    <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" autofocus />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Sifre" class="form-label"></label>
+                                <div class="input-icon">
+                                    <i class="bi bi-lock"></i>
+                                    <input asp-for="Sifre" class="form-control" placeholder="••••••" style="padding-right: 44px;" />
+                                    <button type="button" class="sifre-goz" data-sifre-goster="Sifre" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <span asp-validation-for="Sifre" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <input asp-for="BeniHatirla" class="form-check-input" />
+                                <label asp-for="BeniHatirla" class="form-check-label"></label>
+                            </div>
+
+                            <button type="submit" class="btn btn-brand w-100 py-2">Giriş Yap <i class="bi bi-arrow-right ms-1"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

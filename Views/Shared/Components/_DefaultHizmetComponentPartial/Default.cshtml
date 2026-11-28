@@ -1,0 +1,60 @@
+﻿@model List<ResultHizmetDto>
+@functions {
+    // Hizmet adına göre Material Symbols ikonu
+    string Ikon(string ad)
+    {
+        var a = ad.ToLower(new System.Globalization.CultureInfo("tr-TR"));
+        if (a.Contains("aşı")) return "vaccines";
+        if (a.Contains("kısır") || a.Contains("ameliyat") || a.Contains("cerrahi")) return "medical_services";
+        if (a.Contains("diş")) return "dentistry";
+        if (a.Contains("tıraş") || a.Contains("bakım") || a.Contains("banyo")) return "content_cut";
+        if (a.Contains("acil")) return "emergency";
+        if (a.Contains("muayene") || a.Contains("kontrol")) return "stethoscope";
+        return "healing";
+    }
+}
+@{
+    // Aynı hizmet birden fazla klinikte olabilir: adına göre grupla
+    var gruplar = Model.GroupBy(h => h.Ad).OrderBy(g => g.Key).ToList();
+}
+
+<section class="section" id="hizmetler">
+    <div class="site-px">
+        <div class="section-head">
+            <span class="eyebrow">Klinik Hizmetlerimiz</span>
+            <h2 class="section-title">Hizmetlerimiz</h2>
+            <p class="section-desc">Dostunuzun tüm sağlık ve bakım gereksinimleri için kapsamlı çözümler.</p>
+        </div>
+
+        @if (!gruplar.Any())
+        {
+            <div class="empty-box"><span class="material-symbols-outlined">medical_services</span>Henüz hizmet eklenmemiş.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var g in gruplar)
+                {
+                    var enUcuz = g.Min(h => h.Ucret);
+                    var sure = g.Min(h => h.SureDakika);
+                    var aciklama = g.Select(h => h.Aciklama).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a));
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="vk-card service-card">
+                            <div>
+                                <div class="icon-box mb-3"><span class="material-symbols-outlined">@Ikon(g.Key)</span></div>
+                                <h3>@g.Key</h3>
+                                <p>@(aciklama ?? "Uzman veteriner hekimlerimiz tarafından uygulanır.")</p>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="pill pill-primary">@enUcuz.ToString("N0") ₺'den</span>
+                                <span class="pill pill-muted">@sure dk</span>
+                                <span class="pill pill-muted">@g.Count() klinik</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

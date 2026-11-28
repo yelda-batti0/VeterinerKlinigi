@@ -1,0 +1,60 @@
+﻿@model List<ResultKlinikDto>
+@{
+    var simdi = DateTime.Now.TimeOfDay;
+}
+
+<section class="section bg-surface-low" id="klinikler">
+    <div class="site-px">
+        <div class="section-head">
+            <span class="eyebrow">Güvenilir Lokasyonlar</span>
+            <h2 class="section-title">Kliniklerimiz</h2>
+            <p class="section-desc">Donanımlı tesisleri ve uzman kadrolarıyla hizmetinizdeki kliniklerimiz.</p>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-box"><span class="material-symbols-outlined">local_hospital</span>Henüz klinik eklenmemiş.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var k in Model)
+                {
+                    var acik = simdi >= k.AcilisSaati && simdi < k.KapanisSaati;
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="vk-card clinic-card">
+                            <div>
+                                <div class="d-flex align-items-start justify-content-between gap-2">
+                                    <h3>@k.Ad</h3>
+                                    @if (acik)
+                                    {
+                                        <span class="pill pill-open"><span class="dot"></span>Şu an açık</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pill pill-closed"><span class="dot"></span>Şu an kapalı</span>
+                                    }
+                                </div>
+
+                                <div class="clinic-meta">
+                                    <div><span class="material-symbols-outlined">location_on</span><span>@k.Adres</span></div>
+                                    @if (!string.IsNullOrWhiteSpace(k.Telefon))
+                                    {
+                                        <div><span class="material-symbols-outlined">call</span><a href="tel:@k.Telefon.Replace(" ", "")">@k.Telefon</a></div>
+                                    }
+                                    <div><span class="material-symbols-outlined">schedule</span><span>@k.AcilisSaati.ToString(@"hh\:mm") – @k.KapanisSaati.ToString(@"hh\:mm")</span></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 pt-2">
+                                <span class="tag">@k.VeterinerSayisi Veteriner Hekim</span>
+                                <span class="tag">@k.HizmetSayisi Hizmet</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,37 @@
+﻿@{
+    var anaSayfa = Url.Action("Index", "Default");
+}
+
+<footer class="site-footer">
+    <div class="site-px">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="footer-brand mb-3">
+                    <span class="material-symbols-outlined">pets</span> VetKlinik
+                </div>
+                <p class="mb-0">Evcil hayvanınızın sağlık takibi ve randevu işlemlerini tek noktadan güvenle yönetin.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <span class="footer-title">Hızlı Bağlantılar</span>
+                <ul>
+                    <li><a href="@anaSayfa">Ana Sayfa</a></li>
+                    <li><a href="@(anaSayfa)#hizmetler">Hizmetler</a></li>
+                    <li><a href="@(anaSayfa)#klinikler">Klinikler</a></li>
+                    <li><a href="@(anaSayfa)#veterinerler">Veterinerler</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <span class="footer-title">Hesap</span>
+                <ul>
+                    <li><a asp-controller="Hesap" asp-action="Login">Giriş Yap</a></li>
+                    <li><a asp-controller="Hesap" asp-action="Register">Kayıt Ol</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© @DateTime.Now.Year VetKlinik. Tüm hakları saklıdır.</span>
+            <span class="sag">Klinik ve Dijital Evcil Hayvan Sağlığı</span>
+        </div>
+    </div>
+</footer>

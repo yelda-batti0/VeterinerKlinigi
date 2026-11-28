@@ -1,0 +1,58 @@
+﻿<section class="hero section">
+    <div class="hero-glow g1"></div>
+    <div class="hero-glow g2"></div>
+
+    <div class="site-px position-relative">
+        <div class="row g-4 g-lg-4 align-items-center">
+            <!-- Sol: metin -->
+            <div class="col-lg-7 d-flex flex-column align-items-start gap-4">
+                <div class="trust-pill">
+                    <span class="ping"></span>
+                    Güvenilir veteriner hizmeti
+                </div>
+
+                <h1>Can dostunuzun sağlığı için randevu almak <span class="vurgu">artık çok kolay.</span></h1>
+
+                <p class="lead-text">
+                    Size en yakın veteriner kliniğini seçin, uzman veteriner hekimlerden dakikalar içinde randevu alın
+                    ve dostunuzun aşı takvimini dijital olarak güvenle takip edin.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Hesap" asp-action="Register" class="btn-vk btn-vk-primary btn-vk-lg">
+                        <span>Randevu Al</span>
+                        <span class="material-symbols-outlined">calendar_month</span>
+                    </a>
+                    <a href="#hizmetler" class="btn-vk btn-vk-tonal btn-vk-lg">
+                        <span>Hizmetleri İncele</span>
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sağ: görsel ve sayılar -->
+            <div class="col-lg-5">
+                <div class="hero-image">
+                    <img src="~/img/hero.jpg" alt="VetKlinik - Mutlu evcil hayvanlar" onerror="this.style.display='none'" />
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>@ViewBag.KlinikSayisi</strong>
+                        <span>Aktif Klinik</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div>
+                        <strong>@ViewBag.VeterinerSayisi</strong>
+                        <span>Uzman Hekim</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div>
+                        <strong>@ViewBag.HizmetSayisi</strong>
+                        <span>Hizmet Türü</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

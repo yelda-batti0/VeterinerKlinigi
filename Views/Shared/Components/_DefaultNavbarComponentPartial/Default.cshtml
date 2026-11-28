@@ -1,37 +1,42 @@
 ﻿@model AppUser?
 @{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var anaSayfaAktif = controller == "Default" && action == "Index";
     var anaSayfa = Url.Action("Index", "Default");
+    var basHarf = Model != null && !string.IsNullOrEmpty(Model.Ad) ? Model.Ad.Substring(0, 1).ToUpper() : "";
 }
 
-<nav class="navbar navbar-expand-lg site-nav sticky-top">
-    <div class="container">
-        <a class="site-brand" asp-controller="Default" asp-action="Index">
-            <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span> VetKlinik
-        </a>
+<header class="site-header">
+    <div class="site-px">
+        <div class="bar">
+            <!-- Logo -->
+            <a class="site-brand" href="@anaSayfa">
+                <span class="brand-icon"><span class="material-symbols-outlined">pets</span></span>
+                <span>VetKlinik</span>
+            </a>
 
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <!-- Masaüstü menü -->
+            <nav class="site-menu d-none d-md-flex align-items-center">
+                <a class="@(anaSayfaAktif ? "active" : "")" href="@anaSayfa">Ana Sayfa</a>
+                <a href="@(anaSayfa)#hizmetler">Hizmetler</a>
+                <a href="@(anaSayfa)#klinikler">Klinikler</a>
+                <a href="@(anaSayfa)#veterinerler">Veterinerler</a>
+            </nav>
 
-        <div class="collapse navbar-collapse" id="siteMenu">
-            <ul class="navbar-nav mx-auto gap-lg-1 my-3 my-lg-0">
-                <li class="nav-item"><a class="nav-link" href="@anaSayfa">Ana Sayfa</a></li>
-                <li class="nav-item"><a class="nav-link" href="@(anaSayfa)#hizmetler">Hizmetler</a></li>
-                <li class="nav-item"><a class="nav-link" href="@(anaSayfa)#klinikler">Klinikler</a></li>
-                <li class="nav-item"><a class="nav-link" href="@(anaSayfa)#veterinerler">Veterinerler</a></li>
-            </ul>
-
-            <div class="d-flex gap-2 align-items-center">
+            <!-- Sağ taraf -->
+            <div class="d-flex align-items-center gap-2">
                 @if (Model == null)
                 {
-                    <a asp-controller="Hesap" asp-action="Login" class="btn btn-soft">Giriş Yap</a>
-                    <a asp-controller="Hesap" asp-action="Register" class="btn btn-brand">Kayıt Ol</a>
+                    <a asp-controller="Hesap" asp-action="Login" class="btn-vk btn-vk-ghost d-none d-sm-inline-flex">Giriş Yap</a>
+                    <a asp-controller="Hesap" asp-action="Register" class="btn-vk btn-vk-primary">Kayıt Ol</a>
                 }
                 else
                 {
                     <div class="dropdown">
-                        <button class="btn btn-soft dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> @Model.Ad @Model.Soyad
+                        <button class="d-flex align-items-center gap-2 border-0 bg-transparent p-0" type="button" data-bs-toggle="dropdown">
+                            <span class="d-none d-sm-inline fw-semibold small">@Model.Ad @Model.Soyad</span>
+                            <span class="user-circle">@basHarf</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
                             @if (User.IsInRole(Roller.Admin))
@@ -47,7 +52,26 @@
                         </ul>
                     </div>
                 }
+
+                <!-- Mobil menü butonu -->
+                <button class="menu-toggle d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobilMenu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
             </div>
         </div>
+
+        <!-- Mobil menü -->
+        <div class="collapse d-md-none" id="mobilMenu">
+            <nav class="mobile-menu">
+                <a class="@(anaSayfaAktif ? "active" : "")" href="@anaSayfa">Ana Sayfa</a>
+                <a href="@(anaSayfa)#hizmetler">Hizmetler</a>
+                <a href="@(anaSayfa)#klinikler">Klinikler</a>
+                <a href="@(anaSayfa)#veterinerler">Veterinerler</a>
+                @if (Model == null)
+                {
+                    <a asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
+                }
+            </nav>
+        </div>
     </div>
-</nav>
+</header>

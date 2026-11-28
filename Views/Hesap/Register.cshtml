@@ -1,0 +1,102 @@
+﻿@model RegisterDto
+@{
+    ViewData["Title"] = "Kayıt Ol";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="auth-section">
+    <div class="container" style="max-width: 1040px;">
+        <div class="auth-card">
+            <div class="row g-0">
+                <!-- Sol tanıtım alanı -->
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="auth-side">
+                        <div class="d-flex align-items-center gap-2 fw-bold fs-5">
+                            <i class="bi bi-heart-pulse-fill"></i> VetKlinik
+                        </div>
+                        <div class="position-relative" style="z-index: 1;">
+                            <h3 class="mb-3">Dostunuzun sağlığı için ilk adım.</h3>
+                            <p class="opacity-75 mb-4">Ücretsiz hesap oluşturun, evcil hayvanlarınızı ekleyin ve dilediğiniz klinikten randevu alın.</p>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Birden fazla evcil hayvan</div>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Yaklaşan aşı hatırlatmaları</div>
+                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Randevu durumunu anlık takip</div>
+                        </div>
+                        <small class="opacity-75 position-relative" style="z-index: 1;">© @DateTime.Now.Year VetKlinik</small>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="col-lg-7">
+                    <div class="auth-form">
+                        <h2 class="mb-1">Kayıt Ol</h2>
+                        <p class="text-muted mb-4">
+                            Zaten hesabınız var mı? <a asp-action="Login" class="fw-semibold text-decoration-none" style="color: var(--brand-dark);">Giriş yapın</a>
+                        </p>
+
+                        <form asp-action="Register" method="post">
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                            }
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Ad" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-person"></i>
+                                        <input asp-for="Ad" class="form-control" placeholder="Adınız" autofocus />
+                                    </div>
+                                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Soyad" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-person"></i>
+                                        <input asp-for="Soyad" class="form-control" placeholder="Soyadınız" />
+                                    </div>
+                                    <span asp-validation-for="Soyad" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-envelope"></i>
+                                        <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
+                                    </div>
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Telefon" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-telephone"></i>
+                                        <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+                                    </div>
+                                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Sifre" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-lock"></i>
+                                        <input asp-for="Sifre" class="form-control" placeholder="En az 3 karakter" style="padding-right: 44px;" />
+                                        <button type="button" class="sifre-goz" data-sifre-goster="Sifre" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="SifreTekrar" class="form-label"></label>
+                                    <div class="input-icon">
+                                        <i class="bi bi-lock"></i>
+                                        <input asp-for="SifreTekrar" class="form-control" placeholder="Şifrenizi tekrar girin" style="padding-right: 44px;" />
+                                        <button type="button" class="sifre-goz" data-sifre-goster="SifreTekrar" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-brand w-100 py-2 mt-4">Hesabımı Oluştur <i class="bi bi-arrow-right ms-1"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

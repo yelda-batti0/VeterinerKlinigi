@@ -1,0 +1,30 @@
+﻿<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form doğrulama (giriş/kayıt ve üye formları için) -->
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    // İstemci tarafı doğrulamanın Türkçe ondalık virgülü (4,5 kg gibi) kabul etmesi için
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?\d+(,\d+)?$/.test(value);
+    };
+    $.validator.methods.range = function (value, element, param) {
+        var sayi = parseFloat(String(value).replace(',', '.'));
+        return this.optional(element) || (sayi >= param[0] && sayi <= param[1]);
+    };
+
+    $(function () {
+        // Bildirimler 4 saniye sonra kaybolsun
+        setTimeout(function () { $('.site-alert').fadeOut(400); }, 4000);
+    });
+
+            // Şifreyi göster / gizle (data-sifre-goster="InputId")
+        $(document).on('click', '[data-sifre-goster]', function () {
+            var $input = $('#' + $(this).data('sifre-goster'));
+            var gizli = $input.attr('type') === 'password';
+            $input.attr('type', gizli ? 'text' : 'password');
+            $(this).find('i').toggleClass('bi-eye bi-eye-slash');
+        });
+</script>

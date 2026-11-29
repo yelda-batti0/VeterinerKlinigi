@@ -20,11 +20,17 @@
         setTimeout(function () { $('.site-alert').fadeOut(400); }, 4000);
     });
 
-            // Şifreyi göster / gizle (data-sifre-goster="InputId")
+            /        // Şifreyi göster / gizle (data-sifre-goster="InputId")
         $(document).on('click', '[data-sifre-goster]', function () {
             var $input = $('#' + $(this).data('sifre-goster'));
             var gizli = $input.attr('type') === 'password';
             $input.attr('type', gizli ? 'text' : 'password');
-            $(this).find('i').toggleClass('bi-eye bi-eye-slash');
+
+            var $ikon = $(this).find('.material-symbols-outlined');
+            if ($ikon.length) {
+                $ikon.text(gizli ? 'visibility_off' : 'visibility');
+            } else {
+                $(this).find('i').toggleClass('bi-eye bi-eye-slash');
+            }
         });
 </script>

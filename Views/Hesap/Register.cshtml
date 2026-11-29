@@ -5,98 +5,182 @@
 }
 
 <section class="auth-section">
-    <div class="container" style="max-width: 1040px;">
-        <div class="auth-card">
-            <div class="row g-0">
-                <!-- Sol tanıtım alanı -->
-                <div class="col-lg-5 d-none d-lg-block">
-                    <div class="auth-side">
-                        <div class="d-flex align-items-center gap-2 fw-bold fs-5">
-                            <i class="bi bi-heart-pulse-fill"></i> VetKlinik
+    <div class="auth-glow g1"></div>
+    <div class="auth-glow g2"></div>
+
+    <div class="site-px">
+        <div class="auth-inner row g-4 align-items-center">
+
+            <!-- SOL: tanıtım (sadece geniş ekranda) -->
+            <div class="col-lg-5 d-none d-lg-flex flex-column gap-4 pe-lg-4">
+                <span class="auth-badge">
+                    <span class="material-symbols-outlined ms-fill">verified_user</span>
+                    VetKlinik Dijital Sağlık
+                </span>
+
+                <div>
+                    <h1 class="auth-title">Evcil dostunuzun sağlığı tek bir güvenli alanda.</h1>
+                    <p class="auth-lead mt-3 mb-0">
+                        Randevularınızı planlayın, aşı takvimini takip edin ve muayene geçmişine dilediğiniz an ulaşın.
+                    </p>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="auth-feature-card">
+                            <div class="auth-feature-icon teal"><span class="material-symbols-outlined ms-fill">vaccines</span></div>
+                            <strong>Aşı Takvimi</strong>
+                            <span class="aciklama">Yaklaşan aşı tarihlerini tek ekranda görün</span>
                         </div>
-                        <div class="position-relative" style="z-index: 1;">
-                            <h3 class="mb-3">Dostunuzun sağlığı için ilk adım.</h3>
-                            <p class="opacity-75 mb-4">Ücretsiz hesap oluşturun, evcil hayvanlarınızı ekleyin ve dilediğiniz klinikten randevu alın.</p>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Birden fazla evcil hayvan</div>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Yaklaşan aşı hatırlatmaları</div>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Randevu durumunu anlık takip</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="auth-feature-card">
+                            <div class="auth-feature-icon blue"><span class="material-symbols-outlined ms-fill">calendar_month</span></div>
+                            <strong>Hızlı Randevu</strong>
+                            <span class="aciklama">Klinik, hizmet ve hekim seçerek online randevu</span>
                         </div>
-                        <small class="opacity-75 position-relative" style="z-index: 1;">© @DateTime.Now.Year VetKlinik</small>
                     </div>
                 </div>
 
-                <!-- Form -->
-                <div class="col-lg-7">
-                    <div class="auth-form">
-                        <h2 class="mb-1">Kayıt Ol</h2>
-                        <p class="text-muted mb-4">
-                            Zaten hesabınız var mı? <a asp-action="Login" class="fw-semibold text-decoration-none" style="color: var(--brand-dark);">Giriş yapın</a>
-                        </p>
-
-                        <form asp-action="Register" method="post">
-                            @if (!ViewData.ModelState.IsValid)
-                            {
-                                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
-                            }
-
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label asp-for="Ad" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-person"></i>
-                                        <input asp-for="Ad" class="form-control" placeholder="Adınız" autofocus />
-                                    </div>
-                                    <span asp-validation-for="Ad" class="text-danger small"></span>
-                                </div>
-                                <div class="col-md-6">
-                                    <label asp-for="Soyad" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-person"></i>
-                                        <input asp-for="Soyad" class="form-control" placeholder="Soyadınız" />
-                                    </div>
-                                    <span asp-validation-for="Soyad" class="text-danger small"></span>
-                                </div>
-                                <div class="col-md-6">
-                                    <label asp-for="Email" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-envelope"></i>
-                                        <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
-                                    </div>
-                                    <span asp-validation-for="Email" class="text-danger small"></span>
-                                </div>
-                                <div class="col-md-6">
-                                    <label asp-for="Telefon" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-telephone"></i>
-                                        <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
-                                    </div>
-                                    <span asp-validation-for="Telefon" class="text-danger small"></span>
-                                </div>
-                                <div class="col-md-6">
-                                    <label asp-for="Sifre" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-lock"></i>
-                                        <input asp-for="Sifre" class="form-control" placeholder="En az 3 karakter" style="padding-right: 44px;" />
-                                        <button type="button" class="sifre-goz" data-sifre-goster="Sifre" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
-                                    </div>
-                                    <span asp-validation-for="Sifre" class="text-danger small"></span>
-                                </div>
-                                <div class="col-md-6">
-                                    <label asp-for="SifreTekrar" class="form-label"></label>
-                                    <div class="input-icon">
-                                        <i class="bi bi-lock"></i>
-                                        <input asp-for="SifreTekrar" class="form-control" placeholder="Şifrenizi tekrar girin" style="padding-right: 44px;" />
-                                        <button type="button" class="sifre-goz" data-sifre-goster="SifreTekrar" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
-                                    </div>
-                                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-brand w-100 py-2 mt-4">Hesabımı Oluştur <i class="bi bi-arrow-right ms-1"></i></button>
-                        </form>
+                <div class="auth-photo">
+                    <img src="~/img/giris.jpg" alt="Veteriner hekim muayenesi" onerror="this.style.display='none'" />
+                    <div class="overlay">
+                        <div>
+                            <span class="material-symbols-outlined ms-fill">pets</span>
+                            Ücretsiz üye olun, dostunuzu hemen ekleyin
+                        </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- SAĞ: form -->
+            <div class="col-lg-7 d-flex justify-content-center">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <span class="auth-chip"><span class="material-symbols-outlined ms-fill">medical_services</span>VetKlinik</span>
+                        <h2>Hesap Oluşturun</h2>
+                        <p class="alt-yazi">Dakikalar içinde üye olun, veteriner randevularınızı ve aşı takvimini kolayca yönetin.</p>
+                    </div>
+
+                    <form asp-action="Register" method="post" class="d-flex flex-column gap-3">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-0 rounded-3"></div>
+                        }
+
+                        <!-- Ad - Soyad -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label asp-for="Ad" class="vk-label">Ad</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">person</span>
+                                    <input asp-for="Ad" class="vk-input" placeholder="Adınız" autofocus />
+                                </div>
+                                <span asp-validation-for="Ad"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Soyad" class="vk-label">Soyad</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">person</span>
+                                    <input asp-for="Soyad" class="vk-input" placeholder="Soyadınız" />
+                                </div>
+                                <span asp-validation-for="Soyad"></span>
+                            </div>
+                        </div>
+
+                        <!-- E-posta - Telefon -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label asp-for="Email" class="vk-label">E-posta Adresi</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">mail</span>
+                                    <input asp-for="Email" class="vk-input" placeholder="ornek@eposta.com" />
+                                </div>
+                                <span asp-validation-for="Email"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Telefon" class="vk-label">Telefon Numarası</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">call</span>
+                                    <input asp-for="Telefon" class="vk-input" placeholder="05XX XXX XX XX" />
+                                </div>
+                                <span asp-validation-for="Telefon"></span>
+                            </div>
+                        </div>
+
+                        <!-- Şifre - Şifre tekrar -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label asp-for="Sifre" class="vk-label">Şifre</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">lock</span>
+                                    <input asp-for="Sifre" class="vk-input sag-bosluk" placeholder="••••••••" />
+                                    <button type="button" class="vk-eye" data-sifre-goster="Sifre" aria-label="Şifreyi göster veya gizle">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </button>
+                                </div>
+                                <span id="sifreYardim" class="auth-helper d-block mt-1">En az 3 karakter</span>
+                                <span asp-validation-for="Sifre"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="SifreTekrar" class="vk-label">Şifre Tekrar</label>
+                                <div class="vk-input-wrap">
+                                    <span class="material-symbols-outlined">lock</span>
+                                    <input asp-for="SifreTekrar" class="vk-input" placeholder="••••••••" />
+                                </div>
+                                <span id="eslesmeYardim" class="auth-helper d-block mt-1 d-none"></span>
+                                <span asp-validation-for="SifreTekrar"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-auth mt-2">
+                            <span>Kayıt Ol</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </form>
+
+                    <p class="auth-alt">
+                        Zaten hesabınız var mı?
+                        <a asp-action="Login">Giriş Yapın</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        // Şifre uzunluğu ve şifre tekrarı için anlık bilgi
+        $(function () {
+            var $sifre = $('#Sifre');
+            var $tekrar = $('#SifreTekrar');
+
+            function eslesmeKontrol() {
+                var deger = $tekrar.val();
+                var $yardim = $('#eslesmeYardim');
+
+                if (!deger) {
+                    $yardim.addClass('d-none');
+                    return;
+                }
+
+                var esit = deger === $sifre.val();
+                $yardim.removeClass('d-none')
+                    .text(esit ? 'Şifreler eşleşiyor' : 'Şifreler eşleşmiyor')
+                    .toggleClass('ok', esit)
+                    .toggleClass('err', !esit);
+            }
+
+            $sifre.on('input', function () {
+                var yeterli = $sifre.val().length >= 3;
+                $('#sifreYardim')
+                    .text(yeterli ? 'Şifre uzunluğu uygun' : 'En az 3 karakter')
+                    .toggleClass('ok', yeterli);
+                eslesmeKontrol();
+            });
+
+            $tekrar.on('input', eslesmeKontrol);
+        });
+    </script>
+}

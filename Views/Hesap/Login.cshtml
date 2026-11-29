@@ -5,67 +5,110 @@
 }
 
 <section class="auth-section">
-    <div class="container" style="max-width: 980px;">
-        <div class="auth-card">
-            <div class="row g-0">
-                <!-- Sol tanıtım alanı -->
-                <div class="col-lg-5 d-none d-lg-block">
-                    <div class="auth-side">
-                        <div class="d-flex align-items-center gap-2 fw-bold fs-5">
-                            <i class="bi bi-heart-pulse-fill"></i> VetKlinik
+    <div class="auth-glow g1"></div>
+    <div class="auth-glow g2"></div>
+
+    <div class="site-px">
+        <div class="auth-inner row g-4 align-items-center">
+
+            <!-- SOL: tanıtım (sadece geniş ekranda) -->
+            <div class="col-lg-5 d-none d-lg-flex flex-column gap-4 pe-lg-4">
+                <span class="auth-badge">
+                    <span class="material-symbols-outlined ms-fill">verified_user</span>
+                    VetKlinik Dijital Sağlık
+                </span>
+
+                <div>
+                    <h1 class="auth-title">Can dostunuzun sağlığı ve takibi her an kontrol altında.</h1>
+                    <p class="auth-lead mt-3 mb-0">
+                        VetKlinik hesabınıza giriş yaparak aşı geçmişini inceleyin, randevularınızı yönetin
+                        ve kliniklerimize kolayca ulaşın.
+                    </p>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="auth-feature-card">
+                            <div class="auth-feature-icon teal"><span class="material-symbols-outlined ms-fill">description</span></div>
+                            <strong>Dijital Sağlık Kartı</strong>
+                            <span class="aciklama">Muayene notlarına ve aşı kayıtlarına her an erişim</span>
                         </div>
-                        <div class="position-relative" style="z-index: 1;">
-                            <h3 class="mb-3">Tekrar hoş geldiniz!</h3>
-                            <p class="opacity-75 mb-4">Hesabınıza giriş yaparak dostlarınızın bilgilerine ve randevularınıza ulaşabilirsiniz.</p>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Online randevu</div>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Aşı takvimi takibi</div>
-                            <div class="auth-feature"><i class="bi bi-check2-circle"></i> Muayene geçmişi</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="auth-feature-card">
+                            <div class="auth-feature-icon blue"><span class="material-symbols-outlined ms-fill">event_available</span></div>
+                            <strong>Kolay Randevu Takibi</strong>
+                            <span class="aciklama">Randevu oluşturma ve durumunu anlık takip</span>
                         </div>
-                        <small class="opacity-75 position-relative" style="z-index: 1;">Veteriner hekimler de bu sayfadan giriş yapar.</small>
                     </div>
                 </div>
 
-                <!-- Form -->
-                <div class="col-lg-7">
-                    <div class="auth-form">
-                        <h2 class="mb-1">Giriş Yap</h2>
-                        <p class="text-muted mb-4">
-                            Hesabınız yok mu? <a asp-action="Register" class="fw-semibold text-decoration-none" style="color: var(--brand-dark);">Hemen kayıt olun</a>
-                        </p>
-
-                        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
-                            @if (!ViewData.ModelState.IsValid)
-                            {
-                                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
-                            }
-
-                            <div class="mb-3">
-                                <label asp-for="Email" class="form-label"></label>
-                                <div class="input-icon">
-                                    <i class="bi bi-envelope"></i>
-                                    <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" autofocus />
-                                </div>
-                                <span asp-validation-for="Email" class="text-danger small"></span>
-                            </div>
-
-                            <div class="mb-3">
-                                <label asp-for="Sifre" class="form-label"></label>
-                                <div class="input-icon">
-                                    <i class="bi bi-lock"></i>
-                                    <input asp-for="Sifre" class="form-control" placeholder="••••••" style="padding-right: 44px;" />
-                                    <button type="button" class="sifre-goz" data-sifre-goster="Sifre" title="Şifreyi göster/gizle"><i class="bi bi-eye"></i></button>
-                                </div>
-                                <span asp-validation-for="Sifre" class="text-danger small"></span>
-                            </div>
-
-                            <div class="form-check mb-4">
-                                <input asp-for="BeniHatirla" class="form-check-input" />
-                                <label asp-for="BeniHatirla" class="form-check-label"></label>
-                            </div>
-
-                            <button type="submit" class="btn btn-brand w-100 py-2">Giriş Yap <i class="bi bi-arrow-right ms-1"></i></button>
-                        </form>
+                <div class="auth-photo">
+                    <img src="~/img/giris.jpg" alt="Veteriner hekim muayenesi" onerror="this.style.display='none'" />
+                    <div class="overlay">
+                        <div>
+                            <span class="material-symbols-outlined ms-fill">pets</span>
+                            Uzman veteriner hekimlerimiz dostunuz için burada
+                        </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- SAĞ: form -->
+            <div class="col-lg-7 d-flex justify-content-center">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <span class="auth-chip"><span class="material-symbols-outlined ms-fill">medical_services</span>VetKlinik</span>
+                        <h2>Tekrar Hoş Geldiniz</h2>
+                        <p class="alt-yazi">Can dostunuzun sağlık ve randevu takibi için hesabınıza giriş yapın.</p>
+                    </div>
+
+                    <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" class="d-flex flex-column gap-3">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-0 rounded-3"></div>
+                        }
+
+                        <!-- E-posta -->
+                        <div>
+                            <label asp-for="Email" class="vk-label">E-posta Adresi</label>
+                            <div class="vk-input-wrap">
+                                <span class="material-symbols-outlined">mail</span>
+                                <input asp-for="Email" class="vk-input" placeholder="ornek@eposta.com" autofocus />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+
+                        <!-- Şifre -->
+                        <div>
+                            <label asp-for="Sifre" class="vk-label">Şifre</label>
+                            <div class="vk-input-wrap">
+                                <span class="material-symbols-outlined">lock</span>
+                                <input asp-for="Sifre" class="vk-input sag-bosluk" placeholder="••••••••" />
+                                <button type="button" class="vk-eye" data-sifre-goster="Sifre" aria-label="Şifreyi göster veya gizle">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+
+                        <!-- Beni hatırla -->
+                        <label class="vk-check">
+                            <input asp-for="BeniHatirla" />
+                            <span class="vk-check-box"><span class="material-symbols-outlined">check</span></span>
+                            Beni Hatırla
+                        </label>
+
+                        <button type="submit" class="btn-auth mt-1">
+                            <span>Giriş Yap</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </form>
+
+                    <p class="auth-alt">
+                        Hesabınız yok mu?
+                        <a asp-action="Register">Hemen Kayıt Olun</a>
+                    </p>
                 </div>
             </div>
         </div>

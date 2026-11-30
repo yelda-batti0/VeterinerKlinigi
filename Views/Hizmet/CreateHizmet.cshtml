@@ -1,0 +1,194 @@
+﻿@model CreateHizmetDto
+@{
+    ViewData["Title"] = "Yeni Hizmet";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var klinikler = ViewBag.Klinikler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+                    ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+}
+
+<a asp-action="HizmetList" class="ap-back"><i class="bi bi-arrow-left"></i> Hizmetlere dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-plus-circle"></i> Yeni Kayıt</span>
+        <h1 class="ap-title">Yeni Hizmet Ekle</h1>
+        <p class="ap-desc">Hizmetin hangi klinikte verileceğini, süresini ve ücretini belirleyin.</p>
+    </div>
+</div>
+
+@if (!klinikler.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-hospital"></i></div>
+        <h3>Önce klinik eklemelisiniz</h3>
+        <p>Her hizmet bir kliniğe bağlıdır. Hizmet ekleyebilmek için en az bir klinik oluşturun.</p>
+        <a asp-controller="Klinik" asp-action="CreateKlinik" class="ap-btn ap-btn-primary">
+            <i class="bi bi-plus-lg"></i> Klinik Ekle
+        </a>
+    </div>
+}
+else
+{
+    <form asp-action="CreateHizmet" method="post">
+        <div class="row g-4">
+            <!-- FORM -->
+            <div class="col-lg-8">
+                <div asp-validation-summary="ModelOnly" class="ap-summary"></div>
+
+                <!-- 1. Klinik -->
+                <div class="ap-panel">
+                    <div class="ap-panel-head">
+                        <span class="ap-step">1</span>
+                        <div>
+                            <h2>Klinik Seçimi</h2>
+                            <p>Bu hizmet hangi klinikte verilecek?</p>
+                        </div>
+                    </div>
+
+                    <div class="ap-select-grid">
+                        @foreach (var k in klinikler)
+                        {
+                            <label class="ap-select-card">
+                                <input type="radio" name="KlinikId" value="@k.Value" data-ad="@k.Text"
+                                       checked="@(Model.KlinikId.ToString() == k.Value)" />
+                                <span class="ap-select-body">
+                                    <i class="bi bi-hospital"></i>
+                                    <span>@k.Text</span>
+                                    <i class="bi bi-check-circle-fill ap-select-check"></i>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="KlinikId" class="ap-error"></span>
+                </div>
+
+                <!-- 2. Hizmet bilgileri -->
+                <div class="ap-panel">
+                    <div class="ap-panel-head">
+                        <span class="ap-step">2</span>
+                        <div>
+                            <h2>Hizmet Bilgileri</h2>
+                            <p>Ad ve kısa açıklama</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Ad" class="ap-label">Hizmet Adı <span class="zorunlu">*</span></label>
+                            <div class="ap-field">
+                                <i class="bi bi-clipboard2-pulse"></i>
+                                <input asp-for="Ad" class="ap-input" placeholder="Örn. Genel Muayene" />
+                            </div>
+                            <span asp-validation-for="Ad" class="ap-error"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Aciklama" class="ap-label">
+                                Açıklama
+                                <span class="ap-counter"><span id="aciklamaSayac">0</span> / 500</span>
+                            </label>
+                            <div class="ap-field">
+                                <i class="bi bi-text-paragraph"></i>
+                                <textarea asp-for="Aciklama" class="ap-input" rows="3" maxlength="500"
+                                          placeholder="Hizmet kapsamını kısaca anlatın (isteğe bağlı)"></textarea>
+                            </div>
+                            <span asp-validation-for="Aciklama" class="ap-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Süre ve ücret -->
+                <div class="ap-panel">
+                    <div class="ap-panel-head">
+                        <span class="ap-step">3</span>
+                        <div>
+                            <h2>Süre ve Ücret</h2>
+                            <p>Randevu çakışma kontrolü bu süreye göre yapılır</p>
+                        </div>
+                    </div>
+
+                    <div class="ap-chips">
+                        <button type="button" class="ap-chip" data-sure="15">15 dk</button>
+                        <button type="button" class="ap-chip" data-sure="20">20 dk</button>
+                        <button type="button" class="ap-chip" data-sure="30">30 dk</button>
+                        <button type="button" class="ap-chip" data-sure="45">45 dk</button>
+                        <button type="button" class="ap-chip" data-sure="60">1 saat</button>
+                        <button type="button" class="ap-chip" data-sure="90">1,5 saat</button>
+                        <button type="button" class="ap-chip" data-sure="120">2 saat</button>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label asp-for="SureDakika" class="ap-label">Süre <span class="zorunlu">*</span></label>
+                            <div class="ap-field">
+                                <i class="bi bi-stopwatch"></i>
+                                <input asp-for="SureDakika" class="ap-input has-suffix" min="5" max="480" step="5" />
+                                <span class="ap-input-suffix">dk</span>
+                            </div>
+                            <span asp-validation-for="SureDakika" class="ap-error"></span>
+                            <span class="ap-hint">5 ile 480 dakika arası</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Ucret" class="ap-label">Ücret <span class="zorunlu">*</span></label>
+                            <div class="ap-field">
+                                <i class="bi bi-cash-coin"></i>
+                                <input asp-for="Ucret" asp-format="{0:0.##}" class="ap-input has-suffix" placeholder="500" />
+                                <span class="ap-input-suffix">₺</span>
+                            </div>
+                            <span asp-validation-for="Ucret" class="ap-error"></span>
+                            <span class="ap-hint">Kuruş için virgül kullanın (örn. 499,90)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-form-actions">
+                    <a asp-action="HizmetList" class="ap-btn ap-btn-light">Vazgeç</a>
+                    <button type="submit" class="ap-btn ap-btn-primary">
+                        <i class="bi bi-check2-circle"></i> Hizmeti Kaydet
+                    </button>
+                </div>
+            </div>
+
+            <!-- ÖNİZLEME -->
+            <div class="col-lg-4">
+                <div class="ap-preview">
+                    <div class="ap-preview-label"><i class="bi bi-eye"></i> Canlı Önizleme</div>
+
+                    <div class="ap-card">
+                        <div class="ap-card-top">
+                            <div class="ap-avatar"><i id="onizIkon" class="bi bi-clipboard2-pulse"></i></div>
+                            <div class="flex-grow-1" style="min-width:0">
+                                <h3 class="ap-card-title" id="onizAd">Hizmet adı</h3>
+                                <span class="ap-tag teal"><i class="bi bi-hospital"></i> <span id="onizKlinik">Klinik seçilmedi</span></span>
+                            </div>
+                        </div>
+
+                        <p class="ap-text-clamp" id="onizAciklama">Hizmet açıklaması burada görünecek.</p>
+
+                        <div class="ap-price-row mb-0">
+                            <div>
+                                <span class="ap-price-label">Ücret</span>
+                                <div class="ap-price" id="onizUcret">—</div>
+                            </div>
+                            <span class="ap-duration"><i class="bi bi-stopwatch"></i> <span id="onizSure">—</span></span>
+                        </div>
+                    </div>
+
+                    <div class="ap-tip">
+                        <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                        <ul>
+                            <li>Aynı klinikte aynı isimde iki hizmet olamaz.</li>
+                            <li>Hizmeti ekledikten sonra veteriner sayfasından hekimlere atayabilirsiniz.</li>
+                            <li>Sonradan ücreti değiştirmek eski randevuları etkilemez.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/hizmet-form.js" asp-append-version="true"></script>
+}

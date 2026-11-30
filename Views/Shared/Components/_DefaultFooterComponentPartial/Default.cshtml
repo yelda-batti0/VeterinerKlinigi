@@ -1,8 +1,4 @@
-﻿@{
-    var anaSayfa = Url.Action("Index", "Default");
-}
-
-<footer class="site-footer">
+﻿<footer class="site-footer">
     <div class="site-px">
         <div class="row g-4">
             <div class="col-md-6">
@@ -14,10 +10,10 @@
             <div class="col-6 col-md-3">
                 <span class="footer-title">Hızlı Bağlantılar</span>
                 <ul>
-                    <li><a href="@anaSayfa">Ana Sayfa</a></li>
-                    <li><a href="@(anaSayfa)#hizmetler">Hizmetler</a></li>
-                    <li><a href="@(anaSayfa)#klinikler">Klinikler</a></li>
-                    <li><a href="@(anaSayfa)#veterinerler">Veterinerler</a></li>
+                    <li><a asp-controller="Default" asp-action="Index">Ana Sayfa</a></li>
+                    <li><a asp-controller="Default" asp-action="Hizmetler">Hizmetler</a></li>
+                    <li><a asp-controller="Default" asp-action="Klinikler">Klinikler</a></li>
+                    <li><a asp-controller="Default" asp-action="Veterinerler">Veterinerler</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-3">

@@ -1,52 +1,60 @@
-﻿// Hizmet formu: canlı önizleme, hızlı süre seçimi ve karakter sayacı
+﻿// Hizmet ekleme / düzenleme formu: canlı önizleme + hazır süre seçenekleri
 $(function () {
-    // Models/HizmetHelper.cs ile aynı mantık
+    var $ad = $('#Ad'),
+        $aciklama = $('#Aciklama'),
+        $sure = $('#SureDakika'),
+        $ucret = $('#Ucret');
+
     function ikon(ad) {
         var a = (ad || '').toLocaleLowerCase('tr-TR');
-        if (a.indexOf('aşı') > -1) return 'bi-eyedropper';
-        if (a.indexOf('kısır') > -1 || a.indexOf('ameliyat') > -1 || a.indexOf('cerrahi') > -1) return 'bi-bandaid';
-        if (a.indexOf('diş') > -1) return 'bi-emoji-smile';
-        if (a.indexOf('tıraş') > -1 || a.indexOf('bakım') > -1 || a.indexOf('banyo') > -1) return 'bi-scissors';
-        if (a.indexOf('röntgen') > -1 || a.indexOf('ultrason') > -1 || a.indexOf('tahlil') > -1) return 'bi-activity';
+        if (a.indexOf('aşı') > -1) return 'bi-shield-plus';
         if (a.indexOf('muayene') > -1 || a.indexOf('kontrol') > -1) return 'bi-heart-pulse';
+        if (a.indexOf('kısır') > -1 || a.indexOf('cerrahi') > -1 || a.indexOf('ameliyat') > -1) return 'bi-bandaid';
+        if (a.indexOf('diş') > -1) return 'bi-emoji-smile';
+        if (a.indexOf('tıraş') > -1 || a.indexOf('bakım') > -1) return 'bi-scissors';
+        if (a.indexOf('acil') > -1) return 'bi-lightning-charge';
+        if (a.indexOf('tahlil') > -1 || a.indexOf('laboratuvar') > -1 || a.indexOf('kan') > -1) return 'bi-droplet';
         return 'bi-clipboard2-pulse';
     }
 
-    function sureMetni(dk) {
-        if (!dk || dk <= 0) return '-- dk';
-        if (dk < 60) return dk + ' dk';
-        var saat = Math.floor(dk / 60), dakika = dk % 60;
-        return dakika ? saat + ' sa ' + dakika + ' dk' : saat + ' saat';
+    // "1.250,50" -> 1250.5
+    function sayi(deger) {
+        var s = String(deger || '').trim().replace(/\./g, '').replace(',', '.');
+        var n = parseFloat(s);
+        return isNaN(n) ? null : n;
     }
 
     function guncelle() {
-        var ad = $('#Ad').val().trim();
+        var ad = $.trim($ad.val());
         $('#onizAd').text(ad || 'Hizmet adı');
         $('#onizIkon').attr('class', 'bi ' + ikon(ad));
 
-        var klinikSecili = $('#KlinikId').val();
-        $('#onizKlinik').text(klinikSecili ? $('#KlinikId option:selected').text() : 'Klinik seçilmedi');
+        var aciklama = $.trim($aciklama.val());
+        $('#onizAciklama').text(aciklama || 'Hizmet açıklaması burada görünecek.');
+        $('#aciklamaSayac').text(($aciklama.val() || '').length);
 
-        var dk = parseInt($('#SureDakika').val(), 10);
-        $('#onizSure').text(sureMetni(dk));
-        $('.quick-chip').removeClass('active').filter('[data-sure="' + dk + '"]').addClass('active');
+        var $klinik = $('input[data-ad]:checked');
+        $('#onizKlinik').text($klinik.length ? $klinik.data('ad') : 'Klinik seçilmedi');
 
-        var ucret = parseFloat(($('#Ucret').val() || '').replace(',', '.'));
-        $('#onizUcret').text(isNaN(ucret)
-            ? '0,00'
-            : ucret.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        var sure = parseInt($sure.val(), 10);
+        $('#onizSure').text(isNaN(sure) ? '—' : sure + ' dk');
 
-        var aciklama = $('#Aciklama').val() || '';
-        $('#onizAciklama')
-            .text(aciklama.trim() || 'Açıklama eklenmemiş')
-            .toggleClass('fst-italic', !aciklama.trim());
-        $('#aciklamaSayac').text(aciklama.length);
+        var ucret = sayi($ucret.val());
+        $('#onizUcret').html(ucret === null
+            ? '—'
+            : ucret.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' <small>₺</small>');
+
+        $('[data-sure]').each(function () {
+            $(this).toggleClass('active', parseInt($(this).data('sure'), 10) === sure);
+        });
     }
 
-    $('.quick-chip').on('click', function () {
-        $('#SureDakika').val($(this).data('sure')).trigger('input');
+    $('[data-sure]').on('click', function () {
+        $sure.val($(this).data('sure')).trigger('change');
     });
 
-    $('#KlinikId, #Ad, #SureDakika, #Ucret, #Aciklama').on('input change', guncelle);
+    $ad.add($aciklama).add($sure).add($ucret).on('input change', guncelle);
+    $(document).on('change', 'input[name="KlinikId"]', guncelle);
+
     guncelle();
 });

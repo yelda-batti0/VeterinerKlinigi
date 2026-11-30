@@ -1,0 +1,256 @@
+﻿@model List<ResultHizmetDto>
+@{
+    ViewData["Title"] = "Hizmetler";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    int hizmetTuru = Model.Select(x => x.Ad).Distinct().Count();
+    decimal ortalamaUcret = Model.Any() ? Model.Average(x => x.Ucret) : 0;
+    int ortalamaSure = Model.Any() ? (int)Math.Round(Model.Average(x => x.SureDakika)) : 0;
+
+    var klinikler = Model
+        .GroupBy(x => new { x.KlinikId, x.KlinikAd })
+        .Select(g => new { g.Key.KlinikId, g.Key.KlinikAd, Sayi = g.Count() })
+        .OrderBy(x => x.KlinikAd)
+        .ToList();
+}
+
+@functions {
+    string Ikon(string ad)
+    {
+        var a = (ad ?? "").ToLower();
+        if (a.Contains("aşı")) return "bi-shield-plus";
+        if (a.Contains("muayene") || a.Contains("kontrol")) return "bi-heart-pulse";
+        if (a.Contains("kısır") || a.Contains("cerrahi") || a.Contains("ameliyat")) return "bi-bandaid";
+        if (a.Contains("diş")) return "bi-emoji-smile";
+        if (a.Contains("tıraş") || a.Contains("bakım")) return "bi-scissors";
+        if (a.Contains("acil")) return "bi-lightning-charge";
+        if (a.Contains("tahlil") || a.Contains("laboratuvar") || a.Contains("kan")) return "bi-droplet";
+        return "bi-clipboard2-pulse";
+    }
+
+    string Fiyat(decimal u) => u % 1 == 0 ? u.ToString("N0") : u.ToString("N2");
+}
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-clipboard2-pulse"></i> Klinik Yönetimi</span>
+        <h1 class="ap-title">Hizmetler</h1>
+        <p class="ap-desc">Kliniklerin sunduğu hizmetleri, sürelerini ve ücretlerini yönetin.</p>
+    </div>
+    <a asp-action="CreateHizmet" class="ap-btn ap-btn-primary">
+        <i class="bi bi-plus-lg"></i> Yeni Hizmet Ekle
+    </a>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Hizmet</span>
+                <span class="ap-stat-value">@Model.Count</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon purple"><i class="bi bi-grid"></i></div>
+            <div>
+                <span class="ap-stat-label">Hizmet Türü</span>
+                <span class="ap-stat-value">@hizmetTuru</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon green"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <span class="ap-stat-label">Ortalama Ücret</span>
+                <span class="ap-stat-value">@ortalamaUcret.ToString("N0") ₺</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon blue"><i class="bi bi-stopwatch"></i></div>
+            <div>
+                <span class="ap-stat-label">Ortalama Süre</span>
+                <span class="ap-stat-value">@ortalamaSure dk</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+        <h3>Henüz hizmet eklenmedi</h3>
+        <p>Muayene, aşı, kısırlaştırma gibi hizmetleri süre ve ücretleriyle birlikte ekleyin.</p>
+        <a asp-action="CreateHizmet" class="ap-btn ap-btn-primary">
+            <i class="bi bi-plus-lg"></i> İlk Hizmeti Ekle
+        </a>
+    </div>
+}
+else
+{
+    <!-- Araç çubuğu -->
+    <div class="ap-toolbar">
+        <div class="ap-search">
+            <i class="bi bi-search"></i>
+            <input id="hizmetAra" type="text" placeholder="Hizmet adı veya açıklama ara..." autocomplete="off" />
+        </div>
+
+        <select id="klinikFiltre" class="ap-select">
+            <option value="">Tüm klinikler</option>
+            @foreach (var k in klinikler)
+            {
+                <option value="@k.KlinikId">@k.KlinikAd (@k.Sayi)</option>
+            }
+        </select>
+
+        <select id="hizmetSirala" class="ap-select">
+            <option value="varsayilan">Kliniğe göre</option>
+            <option value="ad-asc">Ada göre (A → Z)</option>
+            <option value="ucret-asc">Ücret (artan)</option>
+            <option value="ucret-desc">Ücret (azalan)</option>
+            <option value="sure-asc">Süre (kısa → uzun)</option>
+        </select>
+
+        <span class="ap-count"><b id="sonucSayac">@Model.Count</b> hizmet listeleniyor</span>
+    </div>
+
+    <!-- Kartlar -->
+    <div class="row g-4" id="hizmetGrid">
+        @{ int sira = 0; }
+        @foreach (var h in Model)
+        {
+            <div class="col-md-6 col-xxl-4 hz-item"
+                 data-ara="@((h.Ad + " " + h.Aciklama + " " + h.KlinikAd).ToLower())"
+                 data-klinik="@h.KlinikId"
+                 data-sira="@(sira++)"
+                 data-ad="@h.Ad"
+                 data-ucret="@h.Ucret.ToString(inv)"
+                 data-sure="@h.SureDakika">
+
+                <div class="ap-card">
+                    <div class="ap-card-top">
+                        <div class="ap-avatar"><i class="bi @Ikon(h.Ad)"></i></div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <h3 class="ap-card-title">@h.Ad</h3>
+                            <div class="ap-tags">
+                                <span class="ap-tag teal"><i class="bi bi-hospital"></i> @h.KlinikAd</span>
+                                @if (h.VeterinerSayisi == 0)
+                                {
+                                    <span class="ap-tag amber"><i class="bi bi-exclamation-circle"></i> Hekim atanmadı</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (string.IsNullOrWhiteSpace(h.Aciklama))
+                    {
+                        <p class="ap-text-clamp bos">Açıklama eklenmemiş.</p>
+                    }
+                    else
+                    {
+                        <p class="ap-text-clamp" title="@h.Aciklama">@h.Aciklama</p>
+                    }
+
+                    <div class="ap-price-row">
+                        <div>
+                            <span class="ap-price-label">Ücret</span>
+                            <div class="ap-price">@Fiyat(h.Ucret) <small>₺</small></div>
+                        </div>
+                        <span class="ap-duration"><i class="bi bi-stopwatch"></i> @h.SureDakika dk</span>
+                    </div>
+
+                    <div class="ap-metrics">
+                        <div class="ap-metric">
+                            <i class="bi bi-person-badge"></i>
+                            <div><strong>@h.VeterinerSayisi</strong><span>Veteriner</span></div>
+                        </div>
+                        <div class="ap-metric">
+                            <i class="bi bi-calendar2-check"></i>
+                            <div><strong>@h.RandevuSayisi</strong><span>Randevu</span></div>
+                        </div>
+                    </div>
+
+                    <div class="ap-card-actions">
+                        <a asp-action="UpdateHizmet" asp-route-id="@h.HizmetId" class="ap-btn ap-btn-light flex-fill">
+                            <i class="bi bi-pencil-square"></i> Düzenle
+                        </a>
+                        <a asp-action="DeleteHizmet" asp-route-id="@h.HizmetId" class="ap-btn ap-btn-danger-soft" title="Sil">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="sonucYok" class="ap-empty d-none">
+        <div class="ap-empty-icon"><i class="bi bi-search"></i></div>
+        <h3>Sonuç bulunamadı</h3>
+        <p>Aramanıza veya seçtiğiniz kliniğe uyan hizmet yok.</p>
+        <button type="button" id="filtreTemizle" class="ap-btn ap-btn-light">
+            <i class="bi bi-arrow-counterclockwise"></i> Filtreleri Temizle
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $grid = $('#hizmetGrid');
+
+            function uygula() {
+                var q = ($('#hizmetAra').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var klinik = $('#klinikFiltre').val();
+                var gorunen = 0;
+
+                $grid.find('.hz-item').each(function () {
+                    var $i = $(this);
+                    var aramaOk = !q || String($i.data('ara')).indexOf(q) > -1;
+                    var klinikOk = !klinik || String($i.data('klinik')) === klinik;
+                    var goster = aramaOk && klinikOk;
+                    $i.toggleClass('d-none', !goster);
+                    if (goster) gorunen++;
+                });
+
+                $('#sonucSayac').text(gorunen);
+                $('#sonucYok').toggleClass('d-none', gorunen > 0);
+            }
+
+            $('#hizmetAra').on('input', uygula);
+            $('#klinikFiltre').on('change', uygula);
+
+            $('#hizmetSirala').on('change', function () {
+                var secim = this.value;
+                var items = $grid.find('.hz-item').get();
+
+                items.sort(function (a, b) {
+                    var $a = $(a), $b = $(b);
+                    switch (secim) {
+                        case 'ad-asc': return String($a.data('ad')).localeCompare(String($b.data('ad')), 'tr');
+                        case 'ucret-asc': return $a.data('ucret') - $b.data('ucret');
+                        case 'ucret-desc': return $b.data('ucret') - $a.data('ucret');
+                        case 'sure-asc': return $a.data('sure') - $b.data('sure');
+                        default: return $a.data('sira') - $b.data('sira');
+                    }
+                });
+
+                $grid.append(items);
+            });
+
+            $('#filtreTemizle').on('click', function () {
+                $('#hizmetAra').val('');
+                $('#klinikFiltre').val('');
+                uygula();
+            });
+        });
+    </script>
+}

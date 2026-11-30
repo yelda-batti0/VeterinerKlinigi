@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Kliniklerimiz";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Kliniklerimiz</span>
+        </nav>
+
+        <span class="eyebrow">Güvenilir Lokasyonlar</span>
+        <h1>Tüm Kliniklerimiz</h1>
+        <p>Size en yakın kliniği bulun; adres, iletişim ve çalışma saatlerini inceleyin.</p>
+
+        <div class="list-toolbar">
+            <div class="list-search">
+                <span class="material-symbols-outlined">search</span>
+                <input id="listeAra" type="text" placeholder="Klinik adı veya adres ara..." autocomplete="off" />
+            </div>
+            <select id="listeSecim" class="list-select">
+                <option value="">Tüm şehirler</option>
+            </select>
+            <div class="list-seg">
+                <button type="button" class="active" data-durum-filtre="hepsi">Tümü</button>
+                <button type="button" data-durum-filtre="acik">Şu an açık</button>
+            </div>
+            <span class="list-result"><b id="listeSayac">0</b> klinik</span>
+        </div>
+    </div>
+</section>
+
+@await Component.InvokeAsync("_DefaultKlinikComponentPartial", new { tumu = true })

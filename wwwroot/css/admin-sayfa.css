@@ -1,0 +1,1132 @@
+﻿/* =====================================================
+   VetKlinik Yönetim Paneli - Ortak Sayfa Bileşenleri
+   Tüm sınıflar "ap-" ön ekiyle başlar.
+   ===================================================== */
+:root {
+    --ap-brand: #0d9488;
+    --ap-brand-dark: #0f766e;
+    --ap-brand-soft: #f0fdfa;
+    --ap-brand-ring: rgba(13, 148, 136, .18);
+    --ap-blue: #0284c7;
+    --ap-blue-soft: #f0f9ff;
+    --ap-text: #0f172a;
+    --ap-muted: #64748b;
+    --ap-border: #e2e8f0;
+    --ap-bg-soft: #f8fafc;
+    --ap-danger: #dc2626;
+    --ap-danger-soft: #fef2f2;
+    --ap-amber-soft: #fffbeb;
+    --ap-green: #16a34a;
+    --ap-green-soft: #f0fdf4;
+    --ap-radius: 18px;
+    --ap-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .05);
+    --ap-shadow-hover: 0 12px 32px rgba(15, 23, 42, .10);
+}
+
+/* ---------- Sayfa başlığı ---------- */
+.ap-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.ap-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ap-brand);
+    background: var(--ap-brand-soft);
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    margin-bottom: .6rem;
+}
+
+.ap-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--ap-text);
+    margin: 0 0 .25rem;
+    letter-spacing: -.02em;
+}
+
+.ap-desc {
+    color: var(--ap-muted);
+    margin: 0;
+}
+
+.ap-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--ap-muted);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 700;
+    margin-bottom: .75rem;
+}
+
+    .ap-back:hover {
+        color: var(--ap-brand);
+    }
+
+/* ---------- Butonlar ---------- */
+.ap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .7rem 1.2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: .9rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+}
+
+.ap-btn-primary {
+    background: linear-gradient(135deg, var(--ap-brand), var(--ap-brand-dark));
+    color: #fff;
+    box-shadow: 0 6px 18px var(--ap-brand-ring);
+}
+
+    .ap-btn-primary:hover {
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(13, 148, 136, .28);
+    }
+
+.ap-btn-light {
+    background: #fff;
+    border-color: var(--ap-border);
+    color: var(--ap-text);
+}
+
+    .ap-btn-light:hover {
+        border-color: var(--ap-brand);
+        color: var(--ap-brand);
+        background: var(--ap-brand-soft);
+    }
+
+.ap-btn-danger {
+    background: var(--ap-danger);
+    color: #fff;
+}
+
+    .ap-btn-danger:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+
+.ap-btn-danger-soft {
+    background: var(--ap-danger-soft);
+    color: var(--ap-danger);
+    border-color: #fecaca;
+}
+
+    .ap-btn-danger-soft:hover {
+        background: var(--ap-danger);
+        color: #fff;
+    }
+
+.ap-btn:disabled, .ap-btn.disabled {
+    opacity: .45;
+    pointer-events: none;
+    box-shadow: none;
+}
+
+/* ---------- İstatistik kartları ---------- */
+.ap-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--ap-shadow);
+    height: 100%;
+}
+
+.ap-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+    .ap-stat-icon.teal {
+        background: var(--ap-brand-soft);
+        color: var(--ap-brand);
+    }
+
+    .ap-stat-icon.green {
+        background: var(--ap-green-soft);
+        color: var(--ap-green);
+    }
+
+    .ap-stat-icon.blue {
+        background: var(--ap-blue-soft);
+        color: var(--ap-blue);
+    }
+
+    .ap-stat-icon.purple {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+.ap-stat-label {
+    display: block;
+    font-size: .78rem;
+    color: var(--ap-muted);
+    font-weight: 600;
+}
+
+.ap-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ap-text);
+    line-height: 1.2;
+}
+
+/* ---------- Araç çubuğu ---------- */
+.ap-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    background: #fff;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: .75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--ap-shadow);
+}
+
+.ap-search {
+    position: relative;
+    flex: 1 1 260px;
+}
+
+    .ap-search i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ap-muted);
+    }
+
+    .ap-search input {
+        width: 100%;
+        border: 1px solid var(--ap-border);
+        background: var(--ap-bg-soft);
+        border-radius: 12px;
+        padding: .65rem 1rem .65rem 2.5rem;
+        outline: none;
+        transition: .2s;
+    }
+
+        .ap-search input:focus {
+            background: #fff;
+            border-color: var(--ap-brand);
+            box-shadow: 0 0 0 4px var(--ap-brand-ring);
+        }
+
+.ap-seg {
+    display: inline-flex;
+    background: var(--ap-bg-soft);
+    border: 1px solid var(--ap-border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 2px;
+}
+
+    .ap-seg button {
+        border: 0;
+        background: transparent;
+        padding: .45rem .9rem;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: .83rem;
+        color: var(--ap-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: .2s;
+    }
+
+        .ap-seg button.active {
+            background: #fff;
+            color: var(--ap-text);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
+        }
+
+.ap-select {
+    border: 1px solid var(--ap-border);
+    background: var(--ap-bg-soft);
+    border-radius: 12px;
+    padding: .6rem .9rem;
+    font-weight: 600;
+    font-size: .85rem;
+    color: var(--ap-text);
+    outline: none;
+}
+
+.ap-count {
+    margin-left: auto;
+    color: var(--ap-muted);
+    font-size: .85rem;
+}
+
+    .ap-count b {
+        color: var(--ap-text);
+    }
+
+.ap-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+    .ap-dot.acik {
+        background: #22c55e;
+    }
+
+    .ap-dot.kapali {
+        background: #94a3b8;
+    }
+
+/* ---------- Varlık kartı ---------- */
+.ap-card {
+    background: #fff;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: 1.35rem;
+    box-shadow: var(--ap-shadow);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+    .ap-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--ap-brand), var(--ap-blue));
+        opacity: 0;
+        transition: .2s;
+    }
+
+    .ap-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--ap-shadow-hover);
+        border-color: #cbd5e1;
+    }
+
+        .ap-card:hover::before {
+            opacity: 1;
+        }
+
+.ap-card-top {
+    display: flex;
+    gap: .9rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.ap-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 1.45rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ap-brand), var(--ap-blue));
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px var(--ap-brand-ring);
+}
+
+.ap-card-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ap-text);
+    margin: 0 0 .35rem;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.ap-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .74rem;
+    font-weight: 700;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+}
+
+    .ap-status.acik {
+        background: var(--ap-green-soft);
+        color: var(--ap-green);
+    }
+
+    .ap-status.kapali {
+        background: #f1f5f9;
+        color: var(--ap-muted);
+    }
+
+    .ap-status.acik .ap-dot {
+        animation: apNabiz 1.8s infinite;
+    }
+
+@keyframes apNabiz {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, .45);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+    }
+}
+
+.ap-info {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: .55rem;
+}
+
+    .ap-info li {
+        display: flex;
+        gap: .6rem;
+        font-size: .87rem;
+        color: #334155;
+        align-items: flex-start;
+    }
+
+    .ap-info i {
+        color: var(--ap-brand);
+        margin-top: 1px;
+    }
+
+    .ap-info a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .ap-info a:hover {
+            color: var(--ap-brand);
+        }
+
+    .ap-info .bos {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    .ap-info small {
+        color: var(--ap-muted);
+    }
+
+/* 24 saatlik çalışma çizelgesi */
+.ap-timeline {
+    margin-bottom: 1rem;
+}
+
+.ap-timeline-track {
+    position: relative;
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 999px;
+}
+
+.ap-timeline-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ap-brand), var(--ap-blue));
+    transition: left .3s, width .3s;
+}
+
+.ap-timeline-now {
+    position: absolute;
+    top: -4px;
+    width: 3px;
+    height: 16px;
+    background: var(--ap-danger);
+    border-radius: 2px;
+    transform: translateX(-50%);
+}
+
+.ap-timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: .68rem;
+    color: #94a3b8;
+    margin-top: .35rem;
+    font-weight: 700;
+}
+
+.ap-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+    margin-top: auto;
+    margin-bottom: 1rem;
+}
+
+.ap-metric {
+    background: var(--ap-bg-soft);
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: .6rem .75rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+    .ap-metric i {
+        font-size: 1.1rem;
+        color: var(--ap-blue);
+    }
+
+    .ap-metric strong {
+        display: block;
+        font-size: 1.05rem;
+        color: var(--ap-text);
+        line-height: 1.1;
+    }
+
+    .ap-metric span {
+        font-size: .72rem;
+        color: var(--ap-muted);
+        font-weight: 600;
+    }
+
+.ap-card-actions {
+    display: flex;
+    gap: .5rem;
+}
+
+    .ap-card-actions .ap-btn {
+        padding: .6rem .9rem;
+    }
+
+/* ---------- Boş durum ---------- */
+.ap-empty {
+    text-align: center;
+    background: #fff;
+    border: 2px dashed var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: 3.5rem 1.5rem;
+}
+
+.ap-empty-icon {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 1.25rem;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    font-size: 2.25rem;
+    color: var(--ap-brand);
+    background: var(--ap-brand-soft);
+}
+
+.ap-empty h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--ap-text);
+}
+
+.ap-empty p {
+    color: var(--ap-muted);
+    max-width: 440px;
+    margin: 0 auto 1.25rem;
+}
+
+/* ---------- Form ---------- */
+.ap-panel {
+    background: #fff;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+    padding: 1.5rem;
+    box-shadow: var(--ap-shadow);
+    margin-bottom: 1.25rem;
+}
+
+.ap-panel-head {
+    display: flex;
+    gap: .9rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ap-step {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: var(--ap-brand);
+    background: var(--ap-brand-soft);
+    flex-shrink: 0;
+}
+
+.ap-panel-head h2 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--ap-text);
+}
+
+.ap-panel-head p {
+    margin: 0;
+    font-size: .82rem;
+    color: var(--ap-muted);
+}
+
+.ap-label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: .4rem;
+}
+
+    .ap-label .zorunlu {
+        color: var(--ap-danger);
+    }
+
+.ap-field {
+    position: relative;
+}
+
+    .ap-field > i {
+        position: absolute;
+        left: 14px;
+        top: 13px;
+        color: #94a3b8;
+        pointer-events: none;
+        transition: .2s;
+    }
+
+    .ap-field:focus-within > i {
+        color: var(--ap-brand);
+    }
+
+.ap-input {
+    width: 100%;
+    border: 1.5px solid var(--ap-border);
+    background: var(--ap-bg-soft);
+    border-radius: 12px;
+    padding: .7rem 1rem .7rem 2.6rem;
+    font-size: .92rem;
+    color: var(--ap-text);
+    outline: none;
+    transition: .2s;
+}
+
+textarea.ap-input {
+    resize: vertical;
+    min-height: 86px;
+}
+
+.ap-input:focus {
+    background: #fff;
+    border-color: var(--ap-brand);
+    box-shadow: 0 0 0 4px var(--ap-brand-ring);
+}
+
+.ap-input.input-validation-error {
+    border-color: var(--ap-danger);
+    background: #fff;
+}
+
+.ap-error {
+    display: block;
+    font-size: .78rem;
+    color: var(--ap-danger);
+    margin-top: .35rem;
+    font-weight: 600;
+}
+
+.ap-hint {
+    display: block;
+    font-size: .76rem;
+    color: #94a3b8;
+    margin-top: .35rem;
+}
+
+.ap-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.1rem;
+}
+
+.ap-chip {
+    border: 1.5px solid var(--ap-border);
+    background: #fff;
+    border-radius: 999px;
+    padding: .4rem .85rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: .2s;
+    display: inline-flex;
+    gap: .35rem;
+    align-items: center;
+}
+
+    .ap-chip:hover {
+        border-color: var(--ap-brand);
+        color: var(--ap-brand);
+    }
+
+    .ap-chip.active {
+        background: var(--ap-brand);
+        border-color: var(--ap-brand);
+        color: #fff;
+    }
+
+.ap-sure {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    background: var(--ap-blue-soft);
+    border: 1px solid #bae6fd;
+    color: #075985;
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    font-size: .86rem;
+    margin-top: 1rem;
+}
+
+    .ap-sure i {
+        font-size: 1.2rem;
+    }
+
+.ap-warn {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    background: var(--ap-amber-soft);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    font-size: .85rem;
+    margin-top: .75rem;
+}
+
+.ap-summary.validation-summary-valid {
+    display: none;
+}
+
+.ap-summary.validation-summary-errors {
+    background: var(--ap-danger-soft);
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 12px;
+    padding: .85rem 1rem;
+    margin-bottom: 1rem;
+    font-size: .875rem;
+}
+
+.ap-summary ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.ap-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+/* ---------- Önizleme ---------- */
+.ap-preview {
+    position: sticky;
+    top: 90px;
+}
+
+.ap-preview-label {
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ap-muted);
+    margin-bottom: .6rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.ap-tip {
+    background: linear-gradient(135deg, var(--ap-brand-soft), var(--ap-blue-soft));
+    border: 1px solid #ccfbf1;
+    border-radius: var(--ap-radius);
+    padding: 1.1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: .85rem;
+    color: #134e4a;
+}
+
+    .ap-tip h4 {
+        font-size: .9rem;
+        font-weight: 800;
+        margin-bottom: .5rem;
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+    }
+
+    .ap-tip ul {
+        margin: 0;
+        padding-left: 1.1rem;
+        display: grid;
+        gap: .3rem;
+    }
+
+/* ---------- Tehlikeli alan / Silme ---------- */
+.ap-danger-zone {
+    border: 1px solid #fecaca;
+    background: var(--ap-danger-soft);
+    border-radius: var(--ap-radius);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+}
+
+    .ap-danger-zone h4 {
+        font-size: .95rem;
+        font-weight: 800;
+        color: #991b1b;
+        margin: 0 0 .2rem;
+    }
+
+    .ap-danger-zone p {
+        font-size: .82rem;
+        color: #b91c1c;
+        margin: 0;
+    }
+
+.ap-delete {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--ap-border);
+    border-radius: 22px;
+    box-shadow: var(--ap-shadow);
+    overflow: hidden;
+}
+
+.ap-delete-top {
+    text-align: center;
+    padding: 2rem 1.5rem 1.25rem;
+    background: linear-gradient(180deg, var(--ap-danger-soft), #fff);
+}
+
+.ap-delete-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    color: var(--ap-danger);
+    background: #fee2e2;
+    box-shadow: 0 0 0 10px #fef2f2;
+}
+
+.ap-delete-top h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--ap-text);
+}
+
+.ap-delete-top p {
+    color: var(--ap-muted);
+    margin: 0;
+}
+
+.ap-delete-body {
+    padding: 1.25rem 1.75rem 1.75rem;
+}
+
+.ap-delete-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    border: 1px solid var(--ap-border);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.ap-delete-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.ap-delete-actions {
+    display: flex;
+    gap: .75rem;
+}
+
+    .ap-delete-actions .ap-btn {
+        flex: 1;
+    }
+
+@media (max-width: 575.98px) {
+    .ap-title {
+        font-size: 1.4rem;
+    }
+
+    .ap-count {
+        margin-left: 0;
+    }
+
+    .ap-head > .ap-btn {
+        width: 100%;
+    }
+
+    .ap-delete-body {
+        padding: 1.25rem;
+    }
+
+    .ap-delete-actions {
+        flex-direction: column-reverse;
+    }
+
+    /* =====================================================
+   Hizmetler ve genel ek bileşenler
+   ===================================================== */
+
+    /* Küçük etiketler */
+    .ap-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-size: .74rem;
+        font-weight: 700;
+        padding: .22rem .6rem;
+        border-radius: 8px;
+        background: var(--ap-blue-soft);
+        color: var(--ap-blue);
+    }
+
+        .ap-tag.teal {
+            background: var(--ap-brand-soft);
+            color: var(--ap-brand);
+        }
+
+        .ap-tag.amber {
+            background: var(--ap-amber-soft);
+            color: #b45309;
+        }
+
+    .ap-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+    }
+
+    /* 2 satırla sınırlı açıklama */
+    .ap-text-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: .86rem;
+        color: var(--ap-muted);
+        margin-bottom: 1rem;
+        min-height: 2.6em;
+        line-height: 1.3;
+    }
+
+        .ap-text-clamp.bos {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+    /* Fiyat satırı */
+    .ap-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .85rem 1rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--ap-brand-soft), var(--ap-blue-soft));
+        margin-bottom: 1rem;
+    }
+
+    .ap-price-label {
+        display: block;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--ap-muted);
+    }
+
+    .ap-price {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--ap-brand-dark);
+        letter-spacing: -.02em;
+        line-height: 1.1;
+    }
+
+        .ap-price small {
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+    .ap-duration {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-weight: 700;
+        font-size: .82rem;
+        color: #0369a1;
+        background: #fff;
+        padding: .4rem .75rem;
+        border-radius: 999px;
+        border: 1px solid #bae6fd;
+        white-space: nowrap;
+    }
+
+    /* Input sağındaki birim (₺, dk) */
+    .ap-input-suffix {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 800;
+        color: var(--ap-muted);
+        pointer-events: none;
+    }
+
+    .ap-input.has-suffix {
+        padding-right: 3rem;
+    }
+
+    .ap-counter {
+        float: right;
+        font-size: .74rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    /* Seçim kartları (radio) */
+    .ap-select-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: .75rem;
+    }
+
+    .ap-select-card {
+        position: relative;
+        cursor: pointer;
+        margin: 0;
+    }
+
+        .ap-select-card input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+    .ap-select-body {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        border: 1.5px solid var(--ap-border);
+        background: var(--ap-bg-soft);
+        border-radius: 14px;
+        padding: .8rem 1rem;
+        font-weight: 700;
+        font-size: .88rem;
+        color: #334155;
+        transition: .2s;
+        height: 100%;
+    }
+
+        .ap-select-body > i:first-child {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            color: var(--ap-brand);
+            flex-shrink: 0;
+            border: 1px solid var(--ap-border);
+        }
+
+    .ap-select-check {
+        margin-left: auto;
+        color: var(--ap-brand);
+        opacity: 0;
+        transition: .2s;
+    }
+
+    .ap-select-card:hover .ap-select-body {
+        border-color: var(--ap-brand);
+    }
+
+    .ap-select-card input:checked + .ap-select-body {
+        border-color: var(--ap-brand);
+        background: var(--ap-brand-soft);
+        color: var(--ap-brand-dark);
+        box-shadow: 0 0 0 4px var(--ap-brand-ring);
+    }
+
+        .ap-select-card input:checked + .ap-select-body .ap-select-check {
+            opacity: 1;
+        }
+
+    .ap-select-card input:focus-visible + .ap-select-body {
+        outline: 2px solid var(--ap-brand);
+        outline-offset: 2px;
+    }
+
+    .ap-select-card.kilitli {
+        cursor: not-allowed;
+    }
+}

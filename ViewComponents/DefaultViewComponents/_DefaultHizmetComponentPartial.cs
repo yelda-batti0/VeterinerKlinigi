@@ -17,15 +17,17 @@ namespace VeterinerKlinigi.ViewComponents.DefaultViewComponents
             _mapper = mapper;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync()
+        // Hizmetler ada göre gruplandığı için 6'ya sınırlama görünümde yapılıyor
+        public async Task<IViewComponentResult> InvokeAsync(bool tumu = false)
         {
             var hizmetler = await _context.Hizmetler
-                .Include(h => h.Klinik)
-                .OrderBy(h => h.Ad)
+                .Include(x => x.Klinik)
+                .OrderBy(x => x.Ad)
                 .ToListAsync();
 
-            var values = _mapper.Map<List<ResultHizmetDto>>(hizmetler);
-            return View(values);
+            ViewBag.Tumu = tumu;
+
+            return View(_mapper.Map<List<ResultHizmetDto>>(hizmetler));
         }
     }
 }

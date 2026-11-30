@@ -1,0 +1,256 @@
+﻿@model List<ResultKlinikDto>
+@{
+    ViewData["Title"] = "Klinikler";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var simdi = DateTime.Now.TimeOfDay;
+    var simdiYuzde = (simdi.TotalMinutes / 1440 * 100).ToString("0.##", inv);
+
+    int acikSayisi = Model.Count(k => simdi >= k.AcilisSaati && simdi < k.KapanisSaati);
+    int toplamHizmet = Model.Sum(k => k.HizmetSayisi);
+    int toplamVeteriner = Model.Sum(k => k.VeterinerSayisi);
+}
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-hospital"></i> Klinik Yönetimi</span>
+        <h1 class="ap-title">Klinikler</h1>
+        <p class="ap-desc">Kliniklerin adres, iletişim ve çalışma saatlerini buradan yönetin.</p>
+    </div>
+    <a asp-action="CreateKlinik" class="ap-btn ap-btn-primary">
+        <i class="bi bi-plus-lg"></i> Yeni Klinik Ekle
+    </a>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-hospital"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Klinik</span>
+                <span class="ap-stat-value">@Model.Count</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon green"><i class="bi bi-door-open"></i></div>
+            <div>
+                <span class="ap-stat-label">Şu An Açık</span>
+                <span class="ap-stat-value">@acikSayisi</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon blue"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Hizmet</span>
+                <span class="ap-stat-value">@toplamHizmet</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon purple"><i class="bi bi-person-badge"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Veteriner</span>
+                <span class="ap-stat-value">@toplamVeteriner</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-hospital"></i></div>
+        <h3>Henüz klinik eklenmedi</h3>
+        <p>Hizmet ve veteriner ekleyebilmek için önce en az bir klinik oluşturmalısınız.</p>
+        <a asp-action="CreateKlinik" class="ap-btn ap-btn-primary">
+            <i class="bi bi-plus-lg"></i> İlk Kliniği Ekle
+        </a>
+    </div>
+}
+else
+{
+    <!-- Araç çubuğu -->
+    <div class="ap-toolbar">
+        <div class="ap-search">
+            <i class="bi bi-search"></i>
+            <input id="klinikAra" type="text" placeholder="Klinik adı veya adres ara..." autocomplete="off" />
+        </div>
+
+        <div class="ap-seg">
+            <button type="button" class="active" data-filtre="hepsi">Tümü</button>
+            <button type="button" data-filtre="acik"><span class="ap-dot acik"></span> Açık</button>
+            <button type="button" data-filtre="kapali"><span class="ap-dot kapali"></span> Kapalı</button>
+        </div>
+
+        <select id="klinikSirala" class="ap-select">
+            <option value="ad-asc">Ada göre (A → Z)</option>
+            <option value="ad-desc">Ada göre (Z → A)</option>
+            <option value="hekim-desc">En çok veteriner</option>
+            <option value="hizmet-desc">En çok hizmet</option>
+        </select>
+
+        <span class="ap-count"><b id="sonucSayac">@Model.Count</b> klinik listeleniyor</span>
+    </div>
+
+    <!-- Kartlar -->
+    <div class="row g-4" id="klinikGrid">
+        @foreach (var k in Model)
+        {
+            var acik = simdi >= k.AcilisSaati && simdi < k.KapanisSaati;
+            var sure = k.KapanisSaati - k.AcilisSaati;
+            var sol = (k.AcilisSaati.TotalMinutes / 1440 * 100).ToString("0.##", inv);
+            var genislik = (sure.TotalMinutes / 1440 * 100).ToString("0.##", inv);
+
+            <div class="col-md-6 col-xxl-4 kl-item"
+                 data-ara="@((k.Ad + " " + k.Adres).ToLower())"
+                 data-durum="@(acik ? "acik" : "kapali")"
+                 data-ad="@k.Ad"
+                 data-hekim="@k.VeterinerSayisi"
+                 data-hizmet="@k.HizmetSayisi">
+
+                <div class="ap-card">
+                    <div class="ap-card-top">
+                        <div class="ap-avatar"><i class="bi bi-hospital"></i></div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <h3 class="ap-card-title">@k.Ad</h3>
+                            @if (acik)
+                            {
+                                <span class="ap-status acik"><span class="ap-dot acik"></span> Şu an açık</span>
+                            }
+                            else
+                            {
+                                <span class="ap-status kapali"><span class="ap-dot kapali"></span> Şu an kapalı</span>
+                            }
+                        </div>
+                    </div>
+
+                    <ul class="ap-info">
+                        <li><i class="bi bi-geo-alt"></i><span>@k.Adres</span></li>
+                        <li>
+                            <i class="bi bi-telephone"></i>
+                            @if (string.IsNullOrWhiteSpace(k.Telefon))
+                            {
+                                <span class="bos">Telefon eklenmemiş</span>
+                            }
+                            else
+                            {
+                                <a href="tel:@k.Telefon.Replace(" ", "")">@k.Telefon</a>
+                            }
+                        </li>
+                        <li>
+                            <i class="bi bi-clock"></i>
+                            <span>
+                                @k.AcilisSaati.ToString(@"hh\:mm") – @k.KapanisSaati.ToString(@"hh\:mm")
+                                <small>(@((int)sure.TotalHours) saat@(sure.Minutes > 0 ? $" {sure.Minutes} dk" : ""))</small>
+                            </span>
+                        </li>
+                    </ul>
+
+                    <div class="ap-timeline" title="24 saatlik çalışma çizelgesi">
+                        <div class="ap-timeline-track">
+                            <span class="ap-timeline-fill" style="left:@sol%;width:@genislik%"></span>
+                            <span class="ap-timeline-now" style="left:@simdiYuzde%" title="Şu an"></span>
+                        </div>
+                        <div class="ap-timeline-labels">
+                            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+                        </div>
+                    </div>
+
+                    <div class="ap-metrics">
+                        <div class="ap-metric">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            <div><strong>@k.HizmetSayisi</strong><span>Hizmet</span></div>
+                        </div>
+                        <div class="ap-metric">
+                            <i class="bi bi-person-badge"></i>
+                            <div><strong>@k.VeterinerSayisi</strong><span>Veteriner</span></div>
+                        </div>
+                    </div>
+
+                    <div class="ap-card-actions">
+                        <a asp-action="UpdateKlinik" asp-route-id="@k.KlinikId" class="ap-btn ap-btn-light flex-fill">
+                            <i class="bi bi-pencil-square"></i> Düzenle
+                        </a>
+                        <a asp-action="DeleteKlinik" asp-route-id="@k.KlinikId" class="ap-btn ap-btn-danger-soft" title="Sil">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Filtre sonucu boşsa -->
+    <div id="sonucYok" class="ap-empty d-none">
+        <div class="ap-empty-icon"><i class="bi bi-search"></i></div>
+        <h3>Sonuç bulunamadı</h3>
+        <p>Aramanıza veya filtrenize uyan klinik yok.</p>
+        <button type="button" id="filtreTemizle" class="ap-btn ap-btn-light">
+            <i class="bi bi-arrow-counterclockwise"></i> Filtreleri Temizle
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $grid = $('#klinikGrid');
+            var aktifFiltre = 'hepsi';
+
+            function uygula() {
+                var q = ($('#klinikAra').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var gorunen = 0;
+
+                $grid.find('.kl-item').each(function () {
+                    var $i = $(this);
+                    var aramaOk = !q || String($i.data('ara')).indexOf(q) > -1;
+                    var filtreOk = aktifFiltre === 'hepsi' || $i.data('durum') === aktifFiltre;
+                    var goster = aramaOk && filtreOk;
+                    $i.toggleClass('d-none', !goster);
+                    if (goster) gorunen++;
+                });
+
+                $('#sonucSayac').text(gorunen);
+                $('#sonucYok').toggleClass('d-none', gorunen > 0);
+            }
+
+            $('#klinikAra').on('input', uygula);
+
+            $('[data-filtre]').on('click', function () {
+                $('[data-filtre]').removeClass('active');
+                $(this).addClass('active');
+                aktifFiltre = $(this).data('filtre');
+                uygula();
+            });
+
+            $('#klinikSirala').on('change', function () {
+                var secim = this.value;
+                var items = $grid.find('.kl-item').get();
+
+                items.sort(function (a, b) {
+                    var $a = $(a), $b = $(b);
+                    switch (secim) {
+                        case 'ad-desc': return String($b.data('ad')).localeCompare(String($a.data('ad')), 'tr');
+                        case 'hekim-desc': return $b.data('hekim') - $a.data('hekim');
+                        case 'hizmet-desc': return $b.data('hizmet') - $a.data('hizmet');
+                        default: return String($a.data('ad')).localeCompare(String($b.data('ad')), 'tr');
+                    }
+                });
+
+                $grid.append(items);
+            });
+
+            $('#filtreTemizle').on('click', function () {
+                $('#klinikAra').val('');
+                $('[data-filtre="hepsi"]').trigger('click');
+            });
+        });
+    </script>
+}

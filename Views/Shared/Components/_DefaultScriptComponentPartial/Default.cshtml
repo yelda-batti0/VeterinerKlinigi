@@ -16,6 +16,62 @@
     };
 
     $(function () {
+
+                // ---------- Tüm klinikler / hizmetler / veterinerler: arama ve filtre ----------
+        var $listeAra = $('#listeAra');
+        if ($listeAra.length) {
+            var $listeSecim = $('#listeSecim');
+
+            // Seçim kutusunu (şehir / klinik) kartlardaki değerlerden doldur
+            if ($listeSecim.length) {
+                var degerler = [];
+                $('[data-secim]').each(function () {
+                    var d = String($(this).data('secim') || '');
+                    if (d && degerler.indexOf(d) === -1) degerler.push(d);
+                });
+                degerler.sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+                $.each(degerler, function (_, d) { $listeSecim.append($('<option>').val(d).text(d)); });
+            }
+
+            var listeUygula = function () {
+                var q = ($listeAra.val() || '').toLocaleLowerCase('tr-TR').trim();
+                var secim = $listeSecim.val() || '';
+                var durum = $('[data-durum-filtre].active').data('durum-filtre') || 'hepsi';
+                var gorunen = 0;
+
+                $('[data-ara]').each(function () {
+                    var $i = $(this);
+                    var goster = (!q || String($i.data('ara')).indexOf(q) > -1)
+                        && (!secim || String($i.data('secim')) === secim)
+                        && (durum === 'hepsi' || $i.data('durum') === durum);
+                    $i.toggleClass('d-none', !goster);
+                    if (goster) gorunen++;
+                });
+
+                $('#listeSayac').text(gorunen);
+                $('[data-sonuc-yok]').toggleClass('d-none', gorunen > 0);
+            };
+
+            $listeAra.on('input', listeUygula);
+            $listeSecim.on('change', listeUygula);
+
+            $('[data-durum-filtre]').on('click', function () {
+                $('[data-durum-filtre]').removeClass('active');
+                $(this).addClass('active');
+                listeUygula();
+            });
+
+            $(document).on('click', '[data-liste-temizle]', function () {
+                $listeAra.val('');
+                $listeSecim.val('');
+                $('[data-durum-filtre]').removeClass('active');
+                $('[data-durum-filtre="hepsi"]').addClass('active');
+                listeUygula();
+            });
+
+            listeUygula();
+        }
+
         // Bildirimler 4 saniye sonra kaybolsun
         setTimeout(function () { $('.site-alert').fadeOut(400); }, 4000);
     });

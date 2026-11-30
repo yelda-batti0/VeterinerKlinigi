@@ -1,0 +1,163 @@
+﻿@model CreateKlinikDto
+@{
+    ViewData["Title"] = "Yeni Klinik";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<a asp-action="KlinikList" class="ap-back"><i class="bi bi-arrow-left"></i> Kliniklere dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-plus-circle"></i> Yeni Kayıt</span>
+        <h1 class="ap-title">Yeni Klinik Ekle</h1>
+        <p class="ap-desc">Klinik bilgilerini doldurun, sağdaki önizlemede kartın nasıl görüneceğini anlık izleyin.</p>
+    </div>
+</div>
+
+<form asp-action="CreateKlinik" method="post">
+    <div class="row g-4">
+        <!-- FORM -->
+        <div class="col-lg-8">
+            <div asp-validation-summary="ModelOnly" class="ap-summary"></div>
+
+            <!-- 1. Temel bilgiler -->
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">1</span>
+                    <div>
+                        <h2>Temel Bilgiler</h2>
+                        <p>Kliniğin adı ve iletişim bilgileri</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Ad" class="ap-label">Klinik Adı <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-hospital"></i>
+                            <input asp-for="Ad" class="ap-input" placeholder="Örn. PatiLife Veteriner Kliniği" />
+                        </div>
+                        <span asp-validation-for="Ad" class="ap-error"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Adres" class="ap-label">Adres <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-geo-alt"></i>
+                            <textarea asp-for="Adres" class="ap-input" rows="2" placeholder="Mahalle, cadde, numara, ilçe / il"></textarea>
+                        </div>
+                        <span asp-validation-for="Adres" class="ap-error"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Telefon" class="ap-label">Telefon</label>
+                        <div class="ap-field">
+                            <i class="bi bi-telephone"></i>
+                            <input asp-for="Telefon" class="ap-input" placeholder="0264 111 22 33" />
+                        </div>
+                        <span asp-validation-for="Telefon" class="ap-error"></span>
+                        <span class="ap-hint">İsteğe bağlı</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Çalışma saatleri -->
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">2</span>
+                    <div>
+                        <h2>Çalışma Saatleri</h2>
+                        <p>Hazır bir seçenek seçin veya saatleri kendiniz girin</p>
+                    </div>
+                </div>
+
+                <div class="ap-chips">
+                    <button type="button" class="ap-chip" data-saat="09:00-18:00"><i class="bi bi-sun"></i> 09:00 – 18:00</button>
+                    <button type="button" class="ap-chip" data-saat="08:30-17:30"><i class="bi bi-sunrise"></i> 08:30 – 17:30</button>
+                    <button type="button" class="ap-chip" data-saat="10:00-20:00"><i class="bi bi-sunset"></i> 10:00 – 20:00</button>
+                    <button type="button" class="ap-chip" data-saat="08:00-22:00"><i class="bi bi-moon-stars"></i> 08:00 – 22:00</button>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="AcilisSaati" class="ap-label">Açılış Saati <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-door-open"></i>
+                            <input asp-for="AcilisSaati" asp-format="{0:hh\:mm}" class="ap-input" />
+                        </div>
+                        <span asp-validation-for="AcilisSaati" class="ap-error"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="KapanisSaati" class="ap-label">Kapanış Saati <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-door-closed"></i>
+                            <input asp-for="KapanisSaati" asp-format="{0:hh\:mm}" class="ap-input" />
+                        </div>
+                        <span asp-validation-for="KapanisSaati" class="ap-error"></span>
+                    </div>
+                </div>
+
+                <div class="ap-sure">
+                    <i class="bi bi-hourglass-split"></i>
+                    <span>Günlük çalışma süresi: <b id="sureBilgi">—</b></span>
+                </div>
+
+                <div id="saatUyari" class="ap-warn d-none">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Kapanış saati, açılış saatinden sonra olmalıdır.</span>
+                </div>
+            </div>
+
+            <div class="ap-form-actions">
+                <a asp-action="KlinikList" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-primary">
+                    <i class="bi bi-check2-circle"></i> Kliniği Kaydet
+                </button>
+            </div>
+        </div>
+
+        <!-- ÖNİZLEME -->
+        <div class="col-lg-4">
+            <div class="ap-preview">
+                <div class="ap-preview-label"><i class="bi bi-eye"></i> Canlı Önizleme</div>
+
+                <div class="ap-card">
+                    <div class="ap-card-top">
+                        <div class="ap-avatar"><i class="bi bi-hospital"></i></div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <h3 class="ap-card-title" id="onizAd">Klinik adı</h3>
+                            <span class="ap-status acik"><span class="ap-dot acik"></span> Yeni klinik</span>
+                        </div>
+                    </div>
+
+                    <ul class="ap-info">
+                        <li><i class="bi bi-geo-alt"></i><span id="onizAdres">Adres bilgisi</span></li>
+                        <li><i class="bi bi-telephone"></i><span id="onizTel">Telefon eklenmedi</span></li>
+                        <li><i class="bi bi-clock"></i><span id="onizSaat">--:-- – --:--</span></li>
+                    </ul>
+
+                    <div class="ap-timeline mb-0">
+                        <div class="ap-timeline-track">
+                            <span class="ap-timeline-fill" id="onizBar"></span>
+                        </div>
+                        <div class="ap-timeline-labels">
+                            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-tip">
+                    <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                    <ul>
+                        <li>Veterinerlerin müsaitlik saatleri bu çalışma saatlerinin dışında olamaz.</li>
+                        <li>Klinik eklendikten sonra hizmet ve veteriner tanımlayabilirsiniz.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/klinik-form.js" asp-append-version="true"></script>
+}

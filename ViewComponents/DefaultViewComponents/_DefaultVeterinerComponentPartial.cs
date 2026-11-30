@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Context;
 using VeterinerKlinigi.Dtos.VeterinerDtos;
+using VeterinerKlinigi.Entities;
 
 namespace VeterinerKlinigi.ViewComponents.DefaultViewComponents
 {
@@ -17,18 +18,25 @@ namespace VeterinerKlinigi.ViewComponents.DefaultViewComponents
             _mapper = mapper;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync()
+        // tumu = false -> ana sayfa (6 hekim), tumu = true -> tüm veterinerler sayfası
+        public async Task<IViewComponentResult> InvokeAsync(bool tumu = false)
         {
-            var veterinerler = await _context.Veterinerler
-                .Include(v => v.Klinik)
-                .Include(v => v.UzmanlikAlanlari)
+            IQueryable<Veteriner> sorgu = _context.Veterinerler
+                .Include(x => x.Klinik)
+                .Include(x => x.UzmanlikAlanlari)
                 .AsSplitQuery()
-                .OrderBy(v => v.Ad)
-                .Take(8)
-                .ToListAsync();
+                .OrderBy(x => x.Ad)
+                .ThenBy(x => x.Soyad);
 
-            var values = _mapper.Map<List<ResultVeterinerDto>>(veterinerler);
-            return View(values);
+            if (!tumu)
+                sorgu = sorgu.Take(6);
+
+            var veterinerler = await sorgu.ToListAsync();
+
+            ViewBag.Tumu = tumu;
+            ViewBag.Toplam = await _context.Veterinerler.CountAsync();
+
+            return View(_mapper.Map<List<ResultVeterinerDto>>(veterinerler));
         }
     }
 }

@@ -14,37 +14,58 @@
     }
 }
 @{
+    bool tumu = ViewBag.Tumu is bool t && t;
+
     // Aynı hizmet birden fazla klinikte olabilir: adına göre grupla
-    var gruplar = Model.GroupBy(h => h.Ad).OrderBy(g => g.Key).ToList();
+    var gruplar = Model.GroupBy(h => h.Ad).ToList();
+    int toplam = gruplar.Count;
+
+    // Ana sayfada en çok klinikte verilen 6 hizmet, tam sayfada hepsi (alfabetik)
+    var gosterilen = tumu
+        ? gruplar.OrderBy(g => g.Key).ToList()
+        : gruplar.OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Take(6).ToList();
 }
 
-<section class="section" id="hizmetler">
+<section class="@(tumu ? "section pt-0" : "section")" id="hizmetler">
     <div class="site-px">
-        <div class="section-head">
-            <span class="eyebrow">Klinik Hizmetlerimiz</span>
-            <h2 class="section-title">Hizmetlerimiz</h2>
-            <p class="section-desc">Dostunuzun tüm sağlık ve bakım gereksinimleri için kapsamlı çözümler.</p>
-        </div>
+        @if (!tumu)
+        {
+            <div class="section-head">
+                <span class="eyebrow">Klinik Hizmetlerimiz</span>
+                <h2 class="section-title">Hizmetlerimiz</h2>
+                <p class="section-desc">Dostunuzun tüm sağlık ve bakım gereksinimleri için kapsamlı çözümler.</p>
+            </div>
+        }
 
-        @if (!gruplar.Any())
+        @if (!gosterilen.Any())
         {
             <div class="empty-box"><span class="material-symbols-outlined">medical_services</span>Henüz hizmet eklenmemiş.</div>
         }
         else
         {
             <div class="row g-4">
-                @foreach (var g in gruplar)
+                @foreach (var g in gosterilen)
                 {
                     var enUcuz = g.Min(h => h.Ucret);
                     var sure = g.Min(h => h.SureDakika);
                     var aciklama = g.Select(h => h.Aciklama).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a));
+                    var klinikAdlari = g.Select(h => h.KlinikAd).Distinct().ToList();
 
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-4 col-md-6"
+                         data-ara="@((g.Key + " " + aciklama + " " + string.Join(" ", klinikAdlari)).ToLower())">
                         <div class="vk-card service-card">
                             <div>
                                 <div class="icon-box mb-3"><span class="material-symbols-outlined">@Ikon(g.Key)</span></div>
                                 <h3>@g.Key</h3>
                                 <p>@(aciklama ?? "Uzman veteriner hekimlerimiz tarafından uygulanır.")</p>
+
+                                @if (tumu)
+                                {
+                                    <div class="vet-clinic mt-0">
+                                        <span class="material-symbols-outlined">domain</span>
+                                        @string.Join(" · ", klinikAdlari)
+                                    </div>
+                                }
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <span class="pill pill-primary">@enUcuz.ToString("N0") ₺'den</span>
@@ -55,6 +76,24 @@
                     </div>
                 }
             </div>
+
+            @if (tumu)
+            {
+                <div class="empty-box d-none" data-sonuc-yok>
+                    <span class="material-symbols-outlined">search_off</span>
+                    Aramanıza uyan hizmet bulunamadı.
+                    <div><button type="button" class="btn-vk btn-vk-tonal mt-3" data-liste-temizle>Aramayı Temizle</button></div>
+                </div>
+            }
+            else
+            {
+                <div class="section-more">
+                    <a asp-controller="Default" asp-action="Hizmetler" class="btn-vk btn-vk-tonal btn-vk-lg">
+                        <span>Tüm Hizmetleri Gör (@toplam)</span>
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </a>
+                </div>
+            }
         }
     </div>
 </section>

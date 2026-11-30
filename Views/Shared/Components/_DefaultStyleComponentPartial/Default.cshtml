@@ -598,4 +598,161 @@
             .auth-alt a:hover {
                 text-decoration: underline;
             }
+
+
+    /* =========================================
+           TÜM KLİNİKLER / HİZMETLER / VETERİNERLER SAYFALARI
+           ========================================= */
+    .section-more {
+        text-align: center;
+        margin-top: 2.5rem;
+    }
+
+    .page-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 2.5rem 0 2.5rem;
+        background: linear-gradient(180deg, var(--surface-low), var(--surface));
+    }
+
+    .breadcrumb-vk {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 1.25rem;
+    }
+
+        .breadcrumb-vk a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+            .breadcrumb-vk a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-vk .material-symbols-outlined {
+            font-size: 16px;
+        }
+
+    .page-hero h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        margin: 0 0 .5rem;
+    }
+
+    @@media (min-width: 992px) {
+        .page-hero h1 {
+            font-size: 2.75rem;
+        }
+    }
+
+    .page-hero p {
+        color: var(--text-muted);
+        max-width: 40rem;
+        margin: 0;
+    }
+
+    .list-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        align-items: center;
+        background: #fff;
+        border-radius: 20px;
+        padding: .75rem;
+        box-shadow: var(--shadow-sm);
+        margin-top: 2rem;
+    }
+
+    .list-search {
+        position: relative;
+        flex: 1 1 260px;
+    }
+
+        .list-search .material-symbols-outlined {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--outline);
+            font-size: 20px;
+        }
+
+        .list-search input {
+            width: 100%;
+            border: 1px solid transparent;
+            background: var(--surface-low);
+            border-radius: 14px;
+            padding: .75rem 1rem .75rem 2.75rem;
+            outline: none;
+            font-size: .9rem;
+            transition: .2s;
+        }
+
+            .list-search input:focus {
+                background: #fff;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 4px rgba(0,104,95,.12);
+            }
+
+    .list-select {
+        border: 1px solid transparent;
+        background: var(--surface-low);
+        border-radius: 14px;
+        padding: .75rem 1rem;
+        font-weight: 600;
+        font-size: .85rem;
+        color: var(--text);
+        outline: none;
+    }
+
+        .list-select:focus {
+            border-color: var(--primary);
+        }
+
+    .list-seg {
+        display: inline-flex;
+        background: var(--surface-low);
+        border-radius: 14px;
+        padding: 4px;
+        gap: 2px;
+    }
+
+        .list-seg button {
+            border: 0;
+            background: transparent;
+            padding: .55rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: .83rem;
+            color: var(--text-muted);
+            transition: .2s;
+        }
+
+            .list-seg button.active {
+                background: #fff;
+                color: var(--primary);
+                box-shadow: var(--shadow-sm);
+            }
+
+    .list-result {
+        margin-left: auto;
+        font-size: .85rem;
+        color: var(--text-muted);
+    }
+
+        .list-result b {
+            color: var(--text);
+        }
+
+    @@media (max-width: 575px) {
+        .list-result {
+            margin-left: 0;
+        }
+    }
 </style>

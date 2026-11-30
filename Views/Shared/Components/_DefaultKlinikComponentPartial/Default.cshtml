@@ -1,15 +1,20 @@
 ﻿@model List<ResultKlinikDto>
 @{
     var simdi = DateTime.Now.TimeOfDay;
+    bool tumu = ViewBag.Tumu is bool t && t;
+    int toplam = ViewBag.Toplam is int sayi ? sayi : Model.Count;
 }
 
-<section class="section bg-surface-low" id="klinikler">
+<section class="@(tumu ? "section pt-0" : "section bg-surface-low")" id="klinikler">
     <div class="site-px">
-        <div class="section-head">
-            <span class="eyebrow">Güvenilir Lokasyonlar</span>
-            <h2 class="section-title">Kliniklerimiz</h2>
-            <p class="section-desc">Donanımlı tesisleri ve uzman kadrolarıyla hizmetinizdeki kliniklerimiz.</p>
-        </div>
+        @if (!tumu)
+        {
+            <div class="section-head">
+                <span class="eyebrow">Güvenilir Lokasyonlar</span>
+                <h2 class="section-title">Kliniklerimiz</h2>
+                <p class="section-desc">Donanımlı tesisleri ve uzman kadrolarıyla hizmetinizdeki kliniklerimiz.</p>
+            </div>
+        }
 
         @if (!Model.Any())
         {
@@ -21,8 +26,12 @@
                 @foreach (var k in Model)
                 {
                     var acik = simdi >= k.AcilisSaati && simdi < k.KapanisSaati;
+                    var sehir = k.Adres.Contains('/') ? k.Adres.Substring(k.Adres.LastIndexOf('/') + 1).Trim() : "";
 
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-4 col-md-6"
+                         data-ara="@((k.Ad + " " + k.Adres).ToLower())"
+                         data-secim="@sehir"
+                         data-durum="@(acik ? "acik" : "kapali")">
                         <div class="vk-card clinic-card">
                             <div>
                                 <div class="d-flex align-items-start justify-content-between gap-2">
@@ -55,6 +64,24 @@
                     </div>
                 }
             </div>
+
+            @if (tumu)
+            {
+                <div class="empty-box d-none" data-sonuc-yok>
+                    <span class="material-symbols-outlined">search_off</span>
+                    Aramanıza uyan klinik bulunamadı.
+                    <div><button type="button" class="btn-vk btn-vk-tonal mt-3" data-liste-temizle>Filtreleri Temizle</button></div>
+                </div>
+            }
+            else
+            {
+                <div class="section-more">
+                    <a asp-controller="Default" asp-action="Klinikler" class="btn-vk btn-vk-tonal btn-vk-lg">
+                        <span>Tüm Klinikleri Gör (@toplam)</span>
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </a>
+                </div>
+            }
         }
     </div>
 </section>

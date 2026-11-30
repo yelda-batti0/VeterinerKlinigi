@@ -2,8 +2,7 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
-    var anaSayfaAktif = controller == "Default" && action == "Index";
-    var anaSayfa = Url.Action("Index", "Default");
+    Func<string, string> Aktif = a => controller == "Default" && action == a ? "active" : "";
     var basHarf = Model != null && !string.IsNullOrEmpty(Model.Ad) ? Model.Ad.Substring(0, 1).ToUpper() : "";
 }
 
@@ -11,17 +10,17 @@
     <div class="site-px">
         <div class="bar">
             <!-- Logo -->
-            <a class="site-brand" href="@anaSayfa">
+            <a class="site-brand" asp-controller="Default" asp-action="Index">
                 <span class="brand-icon"><span class="material-symbols-outlined">pets</span></span>
                 <span>VetKlinik</span>
             </a>
 
             <!-- Masaüstü menü -->
             <nav class="site-menu d-none d-md-flex align-items-center">
-                <a class="@(anaSayfaAktif ? "active" : "")" href="@anaSayfa">Ana Sayfa</a>
-                <a href="@(anaSayfa)#hizmetler">Hizmetler</a>
-                <a href="@(anaSayfa)#klinikler">Klinikler</a>
-                <a href="@(anaSayfa)#veterinerler">Veterinerler</a>
+                <a class="@Aktif("Index")" asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+                <a class="@Aktif("Hizmetler")" asp-controller="Default" asp-action="Hizmetler">Hizmetler</a>
+                <a class="@Aktif("Klinikler")" asp-controller="Default" asp-action="Klinikler">Klinikler</a>
+                <a class="@Aktif("Veterinerler")" asp-controller="Default" asp-action="Veterinerler">Veterinerler</a>
             </nav>
 
             <!-- Sağ taraf -->
@@ -63,10 +62,10 @@
         <!-- Mobil menü -->
         <div class="collapse d-md-none" id="mobilMenu">
             <nav class="mobile-menu">
-                <a class="@(anaSayfaAktif ? "active" : "")" href="@anaSayfa">Ana Sayfa</a>
-                <a href="@(anaSayfa)#hizmetler">Hizmetler</a>
-                <a href="@(anaSayfa)#klinikler">Klinikler</a>
-                <a href="@(anaSayfa)#veterinerler">Veterinerler</a>
+                <a class="@Aktif("Index")" asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+                <a class="@Aktif("Hizmetler")" asp-controller="Default" asp-action="Hizmetler">Hizmetler</a>
+                <a class="@Aktif("Klinikler")" asp-controller="Default" asp-action="Klinikler">Klinikler</a>
+                <a class="@Aktif("Veterinerler")" asp-controller="Default" asp-action="Veterinerler">Veterinerler</a>
                 @if (Model == null)
                 {
                     <a asp-controller="Hesap" asp-action="Login">Giriş Yap</a>

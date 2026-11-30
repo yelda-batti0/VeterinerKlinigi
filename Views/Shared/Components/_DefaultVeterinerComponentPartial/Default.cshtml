@@ -1,12 +1,19 @@
 ﻿@model List<ResultVeterinerDto>
+@{
+    bool tumu = ViewBag.Tumu is bool t && t;
+    int toplam = ViewBag.Toplam is int sayi ? sayi : Model.Count;
+}
 
-<section class="section" id="veterinerler">
+<section class="@(tumu ? "section pt-0" : "section")" id="veterinerler">
     <div class="site-px">
-        <div class="section-head">
-            <span class="eyebrow">Klinik Kadromuz</span>
-            <h2 class="section-title">Uzman Veteriner Hekimlerimiz</h2>
-            <p class="section-desc">Alanında uzman, sevgi dolu hekimlerimizle dostunuz emin ellerde.</p>
-        </div>
+        @if (!tumu)
+        {
+            <div class="section-head">
+                <span class="eyebrow">Klinik Kadromuz</span>
+                <h2 class="section-title">Uzman Veteriner Hekimlerimiz</h2>
+                <p class="section-desc">Alanında uzman, sevgi dolu hekimlerimizle dostunuz emin ellerde.</p>
+            </div>
+        }
 
         @if (!Model.Any())
         {
@@ -21,7 +28,9 @@
                     var ton = i % 2 == 0 ? "teal" : "blue";
                     var basHarf = $"{v.Ad.Substring(0, 1)}{v.Soyad.Substring(0, 1)}".ToUpper();
 
-                    <div class="col-lg-3 col-sm-6">
+                    <div class="col-lg-4 col-md-6"
+                         data-ara="@((v.Ad + " " + v.Soyad + " " + v.KlinikAd + " " + string.Join(" ", v.Uzmanliklar)).ToLower())"
+                         data-secim="@v.KlinikAd">
                         <div class="vk-card vet-card">
                             <div>
                                 <div class="vet-avatar @ton">@basHarf</div>
@@ -41,6 +50,24 @@
                     </div>
                 }
             </div>
+
+            @if (tumu)
+            {
+                <div class="empty-box d-none" data-sonuc-yok>
+                    <span class="material-symbols-outlined">search_off</span>
+                    Aramanıza uyan veteriner hekim bulunamadı.
+                    <div><button type="button" class="btn-vk btn-vk-tonal mt-3" data-liste-temizle>Filtreleri Temizle</button></div>
+                </div>
+            }
+            else
+            {
+                <div class="section-more">
+                    <a asp-controller="Default" asp-action="Veterinerler" class="btn-vk btn-vk-tonal btn-vk-lg">
+                        <span>Tüm Veteriner Hekimleri Gör (@toplam)</span>
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </a>
+                </div>
+            }
         }
     </div>
 </section>

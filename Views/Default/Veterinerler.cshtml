@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Veteriner Hekimlerimiz";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Veteriner Hekimlerimiz</span>
+        </nav>
+
+        <span class="eyebrow">Klinik Kadromuz</span>
+        <h1>Tüm Veteriner Hekimlerimiz</h1>
+        <p>Hekimlerimizi uzmanlık alanlarına ve çalıştıkları kliniğe göre inceleyin.</p>
+
+        <div class="list-toolbar">
+            <div class="list-search">
+                <span class="material-symbols-outlined">search</span>
+                <input id="listeAra" type="text" placeholder="Hekim adı veya uzmanlık ara..." autocomplete="off" />
+            </div>
+            <select id="listeSecim" class="list-select">
+                <option value="">Tüm klinikler</option>
+            </select>
+            <span class="list-result"><b id="listeSayac">0</b> hekim</span>
+        </div>
+    </div>
+</section>
+
+@await Component.InvokeAsync("_DefaultVeterinerComponentPartial", new { tumu = true })

@@ -27,11 +27,13 @@ namespace VeterinerKlinigi.Mapping
 
             // ---------- HİZMET ----------
             CreateMap<Hizmet, ResultHizmetDto>()
-                .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
-                .ForMember(dest => dest.VeterinerSayisi, opt => opt.MapFrom(src => src.Veterinerler.Count))
-                .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
+               .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
+               .ForMember(dest => dest.VeterinerSayisi, opt => opt.MapFrom(src => src.Veterinerler.Count))
+               .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
+
             CreateMap<Hizmet, CreateHizmetDto>().ReverseMap();
             CreateMap<Hizmet, UpdateHizmetDto>().ReverseMap();
+
             CreateMap<Hizmet, DeleteHizmetDto>()
                 .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
                 .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));

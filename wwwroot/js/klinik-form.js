@@ -1,42 +1,59 @@
-﻿// Klinik formu: yazdıkça önizleme kartını ve çalışma süresini günceller
+﻿// Klinik ekleme / düzenleme formu: canlı önizleme + hazır saat seçenekleri
 $(function () {
-    function dakikaya(saat) {
-        if (!saat) return null;
-        var p = saat.split(':');
+    var $ad = $('#Ad'),
+        $adres = $('#Adres'),
+        $tel = $('#Telefon'),
+        $acilis = $('#AcilisSaati'),
+        $kapanis = $('#KapanisSaati');
+
+    // "09:30" -> 570 dakika
+    function dakika(deger) {
+        if (!deger) return null;
+        var p = deger.split(':');
         return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
     }
 
     function guncelle() {
-        var ad = $('#Ad').val().trim();
-        var adres = $('#Adres').val().trim();
-        var telefon = $('#Telefon').val().trim();
-        var acilis = $('#AcilisSaati').val();
-        var kapanis = $('#KapanisSaati').val();
+        $('#onizAd').text($.trim($ad.val()) || 'Klinik adı');
+        $('#onizAdres').text($.trim($adres.val()) || 'Adres bilgisi');
+        $('#onizTel').text($.trim($tel.val()) || 'Telefon eklenmedi');
 
-        $('#onizAd').text(ad || 'Klinik adı');
-        $('#onizAdres').text(adres || 'Adres bilgisi');
-        $('#onizTelefon').text(telefon || 'Telefon eklenmemiş').toggleClass('text-muted', !telefon);
-        $('#onizSaat').text((acilis ? acilis.substring(0, 5) : '--:--') + ' – ' + (kapanis ? kapanis.substring(0, 5) : '--:--'));
+        var ac = ($acilis.val() || '').substring(0, 5);
+        var kp = ($kapanis.val() || '').substring(0, 5);
+        $('#onizSaat').text((ac || '--:--') + ' – ' + (kp || '--:--'));
 
-        var bas = dakikaya(acilis), bit = dakikaya(kapanis);
-        var $sure = $('#calismaSuresi');
+        var a = dakika(ac), k = dakika(kp);
+        var gecerli = a !== null && k !== null && k > a;
 
-        if (bas !== null && bit !== null && bit > bas) {
-            var fark = bit - bas;
-            var saat = Math.floor(fark / 60), dakika = fark % 60;
-            $sure.text(saat + ' saat' + (dakika ? ' ' + dakika + ' dk' : '')).removeClass('text-danger');
+        // Hatalı saat uyarısı
+        $('#saatUyari').toggleClass('d-none', gecerli || a === null || k === null);
 
-            var simdi = new Date();
-            var suAn = simdi.getHours() * 60 + simdi.getMinutes();
-            var acik = suAn >= bas && suAn < bit;
-            $('#onizDurum')
-                .attr('class', 'chip' + (acik ? '' : ' gray'))
-                .html('<span class="dot"></span>' + (acik ? 'Açık' : 'Kapalı'));
+        if (gecerli) {
+            var fark = k - a, saat = Math.floor(fark / 60), dk = fark % 60;
+            $('#sureBilgi').text(saat + ' saat' + (dk ? ' ' + dk + ' dk' : ''));
+            $('#onizBar').removeClass('d-none').css({
+                left: (a / 1440 * 100) + '%',
+                width: (fark / 1440 * 100) + '%'
+            });
         } else {
-            $sure.text('Kapanış saati açılıştan sonra olmalı').addClass('text-danger');
+            $('#sureBilgi').text('—');
+            $('#onizBar').addClass('d-none');
         }
+
+        // Seçili hazır saat çipini işaretle
+        $('[data-saat]').each(function () {
+            $(this).toggleClass('active', $(this).data('saat') === ac + '-' + kp);
+        });
     }
 
-    $('#Ad, #Adres, #Telefon, #AcilisSaati, #KapanisSaati').on('input change', guncelle);
+    $('[data-saat]').on('click', function () {
+        var parcalar = String($(this).data('saat')).split('-');
+        $acilis.val(parcalar[0]);
+        $kapanis.val(parcalar[1]);
+        guncelle();
+    });
+
+    $ad.add($adres).add($tel).add($acilis).add($kapanis).on('input change', guncelle);
+
     guncelle();
 });

@@ -5,7 +5,7 @@
 
 @await Component.InvokeAsync("_DefaultHeroSectionComponentPartial")
 @await Component.InvokeAsync("_DefaultAdimlarComponentPartial")
-@await Component.InvokeAsync("_DefaultHizmetComponentPartial")
-@await Component.InvokeAsync("_DefaultKlinikComponentPartial")
-@await Component.InvokeAsync("_DefaultVeterinerComponentPartial")
+@await Component.InvokeAsync("_DefaultHizmetComponentPartial", new { tumu = false })
+@await Component.InvokeAsync("_DefaultKlinikComponentPartial", new { tumu = false })
+@await Component.InvokeAsync("_DefaultVeterinerComponentPartial", new { tumu = false })
 @await Component.InvokeAsync("_DefaultCtaComponentPartial")

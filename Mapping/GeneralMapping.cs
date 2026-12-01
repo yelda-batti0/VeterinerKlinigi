@@ -46,26 +46,25 @@ namespace VeterinerKlinigi.Mapping
             CreateMap<UzmanlikAlani, DeleteUzmanlikAlaniDto>()
                 .ForMember(dest => dest.VeterinerSayisi, opt => opt.MapFrom(src => src.Veterinerler.Count));
 
-            // ---------- VETERİNER ----------
+            // ---------- Veteriner ----------
             CreateMap<Veteriner, ResultVeterinerDto>()
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser!.Email))
+                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser != null ? src.AppUser.Email : null))
                 .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
                 .ForMember(dest => dest.Uzmanliklar, opt => opt.MapFrom(src => src.UzmanlikAlanlari.Select(u => u.Ad).ToList()))
                 .ForMember(dest => dest.Hizmetler, opt => opt.MapFrom(src => src.Hizmetler.Select(h => h.Ad).ToList()))
                 .ForMember(dest => dest.CalismaGunleri, opt => opt.MapFrom(src => src.Musaitlikler.Select(m => m.Gun).Distinct().ToList()))
                 .ForMember(dest => dest.HaftalikCalismaDakika, opt => opt.MapFrom(src => (int)src.Musaitlikler.Sum(m => (m.BitisSaati - m.BaslangicSaati).TotalMinutes)))
                 .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
-            CreateMap<Veteriner, CreateVeterinerDto>().ReverseMap();
-            CreateMap<Veteriner, UpdateVeterinerDto>()
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser!.Email))
-                .ForMember(dest => dest.SeciliUzmanlikIds, opt => opt.MapFrom(src => src.UzmanlikAlanlari.Select(u => u.UzmanlikAlaniId).ToList()))
-                .ForMember(dest => dest.SeciliHizmetIds, opt => opt.MapFrom(src => src.Hizmetler.Select(h => h.HizmetId).ToList()))
-                .ReverseMap();
-            CreateMap<Veteriner, DeleteVeterinerDto>()
-                .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser!.Email))
-                .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
 
+            CreateMap<Veteriner, UpdateVeterinerDto>()
+                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser != null ? src.AppUser.Email : null))
+                .ForMember(dest => dest.SeciliUzmanlikIds, opt => opt.MapFrom(src => src.UzmanlikAlanlari.Select(u => u.UzmanlikAlaniId).ToList()))
+                .ForMember(dest => dest.SeciliHizmetIds, opt => opt.MapFrom(src => src.Hizmetler.Select(h => h.HizmetId).ToList()));
+
+            CreateMap<Veteriner, DeleteVeterinerDto>()
+                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.AppUser != null ? src.AppUser.Email : null))
+                .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
+                .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
             // ---------- MÜSAİTLİK ----------
             CreateMap<Musaitlik, ResultMusaitlikDto>();
             CreateMap<Musaitlik, UpdateMusaitlikDto>().ReverseMap();

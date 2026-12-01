@@ -1,0 +1,75 @@
+﻿@model DeleteVeterinerDto
+@{
+    ViewData["Title"] = "Hekim Sil";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    int hizmetSayisi = ViewBag.HizmetSayisi is int h ? h : 0;
+    int musaitlikSayisi = ViewBag.MusaitlikSayisi is int m ? m : 0;
+    bool silinebilir = Model.RandevuSayisi == 0;
+    var basHarf = $"{Model.Ad.Substring(0, 1)}{Model.Soyad.Substring(0, 1)}".ToUpper();
+}
+
+<a asp-action="VeterinerList" class="ap-back"><i class="bi bi-arrow-left"></i> Hekimlere dön</a>
+
+<div class="ap-delete">
+    <div class="ap-delete-top">
+        <div class="ap-delete-icon"><i class="bi bi-person-x"></i></div>
+        <h1>Hekimi silmek istiyor musunuz?</h1>
+        <p>Bu işlem geri alınamaz.</p>
+    </div>
+
+    <div class="ap-delete-body">
+        <div class="ap-delete-item">
+            <div class="ap-avatar harf">@basHarf</div>
+            <div style="min-width:0">
+                <h3 class="ap-card-title mb-1">@Model.AdSoyad</h3>
+                <div class="ap-tags">
+                    <span class="ap-tag teal"><i class="bi bi-hospital"></i> @Model.KlinikAd</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.Email))
+                    {
+                        <span class="ap-tag"><i class="bi bi-envelope"></i> @Model.Email</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="ap-delete-stats">
+            <div class="ap-metric">
+                <i class="bi bi-clipboard2-pulse"></i>
+                <div><strong>@hizmetSayisi</strong><span>Hizmet</span></div>
+            </div>
+            <div class="ap-metric">
+                <i class="bi bi-calendar2-check"></i>
+                <div><strong>@Model.RandevuSayisi</strong><span>Randevu</span></div>
+            </div>
+        </div>
+
+        @if (!silinebilir)
+        {
+            <div class="ap-warn mb-3 mt-0">
+                <i class="bi bi-shield-exclamation"></i>
+                <span>Bu hekime ait <b>@Model.RandevuSayisi randevu</b> var. Randevu geçmişi bozulmasın diye hekim silinemez.</span>
+            </div>
+        }
+        else
+        {
+            <div class="ap-warn mb-3 mt-0">
+                <i class="bi bi-info-circle"></i>
+                <span>
+                    Silindiğinde hekimin <b>giriş hesabı</b>, <b>@musaitlikSayisi müsaitlik</b> kaydı ve hizmet/uzmanlık bağlantıları da kaldırılır.
+                </span>
+            </div>
+        }
+
+        <form asp-action="DeleteVeteriner" method="post">
+            <input type="hidden" asp-for="VeterinerId" />
+
+            <div class="ap-delete-actions">
+                <a asp-action="VeterinerList" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-danger" @(silinebilir ? "" : "disabled")>
+                    <i class="bi bi-trash3"></i> Evet, Sil
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

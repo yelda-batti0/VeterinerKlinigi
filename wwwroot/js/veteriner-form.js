@@ -1,54 +1,93 @@
-﻿// Veteriner formu: hizmetleri kliniğe göre filtreler, canlı önizleme, şifre göster/gizle
+﻿// Veteriner ekleme / düzenleme formu
 $(function () {
-    function hizmetleriFiltrele() {
-        var klinikId = $('#KlinikId').val();
+    var $ad = $('#Ad'), $soyad = $('#Soyad'), $email = $('#Email');
 
-        $('.hizmet-secim').each(function () {
-            var uygun = !!klinikId && String($(this).data('klinik')) === klinikId;
-            $(this).toggleClass('d-none', !uygun);
-            if (!uygun) $(this).find('input').prop('checked', false);
-        });
-
-        var gorunen = $('.hizmet-secim:not(.d-none)').length;
-        $('#hizmetBilgi')
-            .toggleClass('d-none', gorunen > 0)
-            .text(klinikId ? 'Seçilen klinikte henüz hizmet tanımlanmamış.' : 'Hizmetleri görmek için önce klinik seçin.');
-
-        onizle();
+    function seciliKlinikId() {
+        return $('input.klinik-radio:checked').val() || $('#kilitliKlinik').val() || '';
     }
 
-    function onizle() {
-        var ad = $('#Ad').val().trim();
-        var soyad = $('#Soyad').val().trim();
+    // Seçilen kliniğin hizmetlerini göster, diğerlerini gizle ve seçimlerini kaldır
+    function klinikDegisti() {
+        var klinikId = seciliKlinikId();
+        var gorunen = 0;
 
-        var basHarf = ((ad.charAt(0) || '') + (soyad.charAt(0) || '')).toLocaleUpperCase('tr-TR');
-        $('#onizAvatar').text(basHarf || '?');
-        $('#onizAd').text(ad || soyad ? 'Vet. Hek. ' + ad + ' ' + soyad : 'Veteriner adı');
-        $('#onizEmail').text($('#Email').val().trim() || 'e-posta adresi');
-        $('#onizKlinik').text($('#KlinikId').val() ? $('#KlinikId option:selected').text() : 'Klinik seçilmedi');
-
-        var $uzmanlik = $('#onizUzmanlik').empty();
-        $('input[name=SeciliUzmanlikIds]:checked').each(function () {
-            $('<span class="chip blue"></span>').text($(this).data('ad')).appendTo($uzmanlik);
+        $('[data-hizmet-klinik]').each(function () {
+            var ayni = klinikId !== '' && String($(this).data('hizmet-klinik')) === String(klinikId);
+            $(this).toggleClass('d-none', !ayni);
+            if (!ayni) $(this).find('input').prop('checked', false);
+            else gorunen++;
         });
-        if (!$uzmanlik.children().length) {
-            $uzmanlik.append('<span class="text-muted small">Uzmanlık seçilmedi</span>');
+
+        $('#hizmetKlinikSec').toggleClass('d-none', klinikId !== '');
+        $('#hizmetBos').toggleClass('d-none', klinikId === '' || gorunen > 0);
+        $('#tumHizmetleriSec').toggleClass('d-none', gorunen === 0);
+
+        guncelle();
+    }
+
+    function guncelle() {
+        var ad = $.trim($ad.val() || ''), soyad = $.trim($soyad.val() || '');
+        $('#onizAd').text('Vet. Hek. ' + ((ad + ' ' + soyad).trim() || 'Ad Soyad'));
+        $('#onizHarf').text(((ad.charAt(0) || '') + (soyad.charAt(0) || '')).toLocaleUpperCase('tr-TR') || '?');
+
+        if ($email.length) {
+            $('#onizEmail').text($.trim($email.val()) || 'e-posta adresi');
         }
 
-        $('#onizUzmanlikSayi').text($('input[name=SeciliUzmanlikIds]:checked').length);
-        $('#onizHizmetSayi').text($('input[name=SeciliHizmetIds]:checked').length);
+        var $klinik = $('input.klinik-radio:checked');
+        $('#onizKlinik').text($klinik.length ? $klinik.data('ad') : 'Klinik seçilmedi');
+
+        var $uzmanliklar = $('input[name="SeciliUzmanlikIds"]:checked');
+        var $oniz = $('#onizUzmanlik').empty();
+        $uzmanliklar.each(function () {
+            $oniz.append($('<span class="ap-tag">').text($(this).data('ad')));
+        });
+        if (!$uzmanliklar.length) {
+            $oniz.append('<span class="ap-tag amber"><i class="bi bi-exclamation-circle"></i> Uzmanlık seçilmedi</span>');
+        }
+
+        var hizmetSayisi = $('input[name="SeciliHizmetIds"]:checked').length;
+        $('#onizHizmet, #hizmetSayac').text(hizmetSayisi);
+        $('#uzmanlikSayac').text($uzmanliklar.length);
     }
 
-    $('#KlinikId').on('change', hizmetleriFiltrele);
-    $('#Ad, #Soyad, #Email').on('input', onizle);
-    $(document).on('change', 'input[name=SeciliUzmanlikIds], input[name=SeciliHizmetIds]', onizle);
+    $(document).on('change', 'input.klinik-radio', klinikDegisti);
+    $(document).on('change', 'input[name="SeciliUzmanlikIds"], input[name="SeciliHizmetIds"]', guncelle);
+    $ad.add($soyad).add($email).on('input', guncelle);
 
-    $('#sifreGoster').on('click', function () {
-        var $sifre = $('#Sifre');
-        var gizli = $sifre.attr('type') === 'password';
-        $sifre.attr('type', gizli ? 'text' : 'password');
+    $('#tumHizmetleriSec').on('click', function () {
+        $('[data-hizmet-klinik]:not(.d-none) input').prop('checked', true);
+        guncelle();
+    });
+
+    // Şifreyi göster / gizle
+    $(document).on('click', '[data-sifre-goster]', function () {
+        var $input = $('#' + $(this).data('sifre-goster'));
+        var gizli = $input.attr('type') === 'password';
+        $input.attr('type', gizli ? 'text' : 'password');
         $(this).find('i').toggleClass('bi-eye bi-eye-slash');
     });
 
-    hizmetleriFiltrele();
+    // Rastgele 8 karakterli şifre oluştur (karışan harfler yok: l, 1, o, 0)
+    $('#sifreOlustur').on('click', function () {
+        var karakterler = 'abcdefghjkmnpqrstuvwxyz23456789';
+        var sifre = '';
+        for (var i = 0; i < 8; i++) {
+            sifre += karakterler.charAt(Math.floor(Math.random() * karakterler.length));
+        }
+        $('#Sifre').attr('type', 'text').val(sifre).trigger('change');
+        $('[data-sifre-goster="Sifre"] i').removeClass('bi-eye').addClass('bi-eye-slash');
+    });
+
+    // Sayfa açılışında (veya hata sonrası geri dönüşte) seçimleri koru
+    var klinikId = seciliKlinikId();
+    var $kayitliSecimler = $('input[name="SeciliHizmetIds"]:checked');
+    $('[data-hizmet-klinik]').each(function () {
+        $(this).toggleClass('d-none', klinikId === '' || String($(this).data('hizmet-klinik')) !== String(klinikId));
+    });
+    $('#hizmetKlinikSec').toggleClass('d-none', klinikId !== '');
+    var ilkGorunen = $('[data-hizmet-klinik]:not(.d-none)').length;
+    $('#hizmetBos').toggleClass('d-none', klinikId === '' || ilkGorunen > 0);
+    $('#tumHizmetleriSec').toggleClass('d-none', ilkGorunen === 0);
+    guncelle();
 });

@@ -1,0 +1,231 @@
+﻿@model List<ResultVeterinerDto>
+@{
+    ViewData["Title"] = "Veterinerler";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var gunler = new (DayOfWeek Gun, string Kisa)[]
+    {
+        (DayOfWeek.Monday, "Pzt"), (DayOfWeek.Tuesday, "Sal"), (DayOfWeek.Wednesday, "Çar"),
+        (DayOfWeek.Thursday, "Per"), (DayOfWeek.Friday, "Cum"), (DayOfWeek.Saturday, "Cmt"), (DayOfWeek.Sunday, "Paz")
+    };
+
+    int musaitlikTanimli = Model.Count(v => v.CalismaGunleri.Any());
+    var uzmanlikListesi = Model.SelectMany(v => v.Uzmanliklar).Distinct().OrderBy(x => x).ToList();
+    var klinikListesi = Model.Select(v => new { v.KlinikId, v.KlinikAd }).Distinct().OrderBy(x => x.KlinikAd).ToList();
+    int toplamRandevu = Model.Sum(v => v.RandevuSayisi);
+}
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-person-badge"></i> Personel</span>
+        <h1 class="ap-title">Veteriner Hekimler</h1>
+        <p class="ap-desc">Hekimleri, giriş hesaplarını, uzmanlıklarını ve verdikleri hizmetleri yönetin.</p>
+    </div>
+    <a asp-action="CreateVeteriner" class="ap-btn ap-btn-primary">
+        <i class="bi bi-plus-lg"></i> Yeni Hekim Ekle
+    </a>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-person-badge"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Hekim</span>
+                <span class="ap-stat-value">@Model.Count</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon green"><i class="bi bi-calendar-week"></i></div>
+            <div>
+                <span class="ap-stat-label">Müsaitliği Tanımlı</span>
+                <span class="ap-stat-value">@musaitlikTanimli</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon purple"><i class="bi bi-award"></i></div>
+            <div>
+                <span class="ap-stat-label">Uzmanlık Alanı</span>
+                <span class="ap-stat-value">@uzmanlikListesi.Count</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon blue"><i class="bi bi-calendar2-check"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Randevu</span>
+                <span class="ap-stat-value">@toplamRandevu</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-person-badge"></i></div>
+        <h3>Henüz veteriner hekim eklenmedi</h3>
+        <p>Hekim eklediğinizde giriş hesabı da otomatik oluşturulur; hekim bu hesapla randevularını yönetir.</p>
+        <a asp-action="CreateVeteriner" class="ap-btn ap-btn-primary">
+            <i class="bi bi-plus-lg"></i> İlk Hekimi Ekle
+        </a>
+    </div>
+}
+else
+{
+    <!-- Araç çubuğu -->
+    <div class="ap-toolbar">
+        <div class="ap-search">
+            <i class="bi bi-search"></i>
+            <input id="hekimAra" type="text" placeholder="Hekim adı, e-posta veya uzmanlık ara..." autocomplete="off" />
+        </div>
+
+        <select id="klinikFiltre" class="ap-select">
+            <option value="">Tüm klinikler</option>
+            @foreach (var k in klinikListesi)
+            {
+                <option value="@k.KlinikId">@k.KlinikAd</option>
+            }
+        </select>
+
+        <select id="uzmanlikFiltre" class="ap-select">
+            <option value="">Tüm uzmanlıklar</option>
+            @foreach (var u in uzmanlikListesi)
+            {
+                <option value="@u.ToLower()">@u</option>
+            }
+        </select>
+
+        <span class="ap-count"><b id="sonucSayac">@Model.Count</b> hekim listeleniyor</span>
+    </div>
+
+    <!-- Kartlar -->
+    <div class="row g-4" id="hekimGrid">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var v = Model[i];
+            var ton = i % 2 == 0 ? "" : "blue";
+            var basHarf = $"{v.Ad.Substring(0, 1)}{v.Soyad.Substring(0, 1)}".ToUpper();
+            var haftalikSaat = (v.HaftalikCalismaDakika / 60.0).ToString("0.#");
+
+            <div class="col-md-6 col-xxl-4 hk-item"
+                 data-ara="@((v.Ad + " " + v.Soyad + " " + v.Email + " " + v.KlinikAd + " " + string.Join(" ", v.Uzmanliklar)).ToLower())"
+                 data-klinik="@v.KlinikId"
+                 data-uzmanlik="|@(string.Join("|", v.Uzmanliklar).ToLower())|">
+
+                <div class="ap-card">
+                    <div class="ap-card-top mb-2">
+                        <div class="ap-avatar harf @ton">@basHarf</div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <h3 class="ap-card-title">@v.AdSoyad</h3>
+                            <span class="ap-tag teal"><i class="bi bi-hospital"></i> @v.KlinikAd</span>
+                        </div>
+                    </div>
+
+                    @if (string.IsNullOrWhiteSpace(v.Email))
+                    {
+                        <div class="ap-email yok"><i class="bi bi-person-x"></i> Giriş hesabı yok</div>
+                    }
+                    else
+                    {
+                        <div class="ap-email"><i class="bi bi-envelope"></i> @v.Email</div>
+                    }
+
+                    <div class="ap-tags">
+                        @if (v.Uzmanliklar.Any())
+                        {
+                            foreach (var u in v.Uzmanliklar)
+                            {
+                                <span class="ap-tag">@u</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="ap-tag amber"><i class="bi bi-exclamation-circle"></i> Uzmanlık seçilmedi</span>
+                        }
+                    </div>
+
+                    <div class="ap-week" title="Çalışma günleri">
+                        @foreach (var g in gunler)
+                        {
+                            <span class="@(v.CalismaGunleri.Contains(g.Gun) ? "on" : "")">@g.Kisa</span>
+                        }
+                    </div>
+
+                    <div class="ap-metrics uc">
+                        <div class="ap-metric">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            <div><strong>@v.Hizmetler.Count</strong><span>Hizmet</span></div>
+                        </div>
+                        <div class="ap-metric">
+                            <i class="bi bi-clock-history"></i>
+                            <div><strong>@haftalikSaat</strong><span>Saat / hafta</span></div>
+                        </div>
+                        <div class="ap-metric">
+                            <i class="bi bi-calendar2-check"></i>
+                            <div><strong>@v.RandevuSayisi</strong><span>Randevu</span></div>
+                        </div>
+                    </div>
+
+                    <div class="ap-card-actions">
+                        <a asp-action="UpdateVeteriner" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-light flex-fill">
+                            <i class="bi bi-pencil-square"></i> Düzenle
+                        </a>
+                        <a asp-action="DeleteVeteriner" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-danger-soft" title="Sil">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="sonucYok" class="ap-empty d-none">
+        <div class="ap-empty-icon"><i class="bi bi-search"></i></div>
+        <h3>Sonuç bulunamadı</h3>
+        <p>Aramanıza veya filtrelerinize uyan hekim yok.</p>
+        <button type="button" id="filtreTemizle" class="ap-btn ap-btn-light">
+            <i class="bi bi-arrow-counterclockwise"></i> Filtreleri Temizle
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            function uygula() {
+                var q = ($('#hekimAra').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var klinik = $('#klinikFiltre').val();
+                var uzmanlik = $('#uzmanlikFiltre').val();
+                var gorunen = 0;
+
+                $('.hk-item').each(function () {
+                    var $i = $(this);
+                    var goster = (!q || String($i.data('ara')).indexOf(q) > -1)
+                        && (!klinik || String($i.data('klinik')) === klinik)
+                        && (!uzmanlik || String($i.data('uzmanlik')).indexOf('|' + uzmanlik + '|') > -1);
+                    $i.toggleClass('d-none', !goster);
+                    if (goster) gorunen++;
+                });
+
+                $('#sonucSayac').text(gorunen);
+                $('#sonucYok').toggleClass('d-none', gorunen > 0);
+            }
+
+            $('#hekimAra').on('input', uygula);
+            $('#klinikFiltre, #uzmanlikFiltre').on('change', uygula);
+
+            $('#filtreTemizle').on('click', function () {
+                $('#hekimAra').val('');
+                $('#klinikFiltre, #uzmanlikFiltre').val('');
+                uygula();
+            });
+        });
+    </script>
+}

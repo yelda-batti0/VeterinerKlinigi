@@ -1,0 +1,256 @@
+﻿@model UpdateVeterinerDto
+@{
+    ViewData["Title"] = "Hekim Düzenle";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var klinikler = ViewBag.Klinikler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+                    ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+    var uzmanliklar = ViewBag.Uzmanliklar as List<UzmanlikAlani> ?? new List<UzmanlikAlani>();
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+
+    var seciliUzmanlik = Model.SeciliUzmanlikIds ?? new List<int>();
+    var seciliHizmet = Model.SeciliHizmetIds ?? new List<int>();
+
+    bool klinikKilitli = ViewBag.KlinikKilitli is bool kk && kk;
+    bool hesapVar = ViewBag.HesapVar is bool hv && hv;
+}
+
+<a asp-action="VeterinerList" class="ap-back"><i class="bi bi-arrow-left"></i> Hekimlere dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-pencil-square"></i> Düzenleme</span>
+        <h1 class="ap-title">Vet. Hek. @Model.Ad @Model.Soyad</h1>
+        <p class="ap-desc">Hekim bilgilerini, uzmanlıklarını ve verdiği hizmetleri güncelleyin.</p>
+    </div>
+</div>
+
+<form asp-action="UpdateVeteriner" method="post">
+    <input type="hidden" asp-for="VeterinerId" />
+
+    <div class="row g-4">
+        <!-- FORM -->
+        <div class="col-lg-8">
+            <div asp-validation-summary="ModelOnly" class="ap-summary"></div>
+
+            <!-- 1. Kişisel bilgiler + hesap -->
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">1</span>
+                    <div>
+                        <h2>Kişisel Bilgiler ve Hesap</h2>
+                        <p>Ad, soyad ve giriş e-postası</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Ad" class="ap-label">Ad <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-person"></i>
+                            <input asp-for="Ad" class="ap-input" />
+                        </div>
+                        <span asp-validation-for="Ad" class="ap-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Soyad" class="ap-label">Soyad <span class="zorunlu">*</span></label>
+                        <div class="ap-field">
+                            <i class="bi bi-person"></i>
+                            <input asp-for="Soyad" class="ap-input" />
+                        </div>
+                        <span asp-validation-for="Soyad" class="ap-error"></span>
+                    </div>
+
+                    <div class="col-12">
+                        @if (hesapVar)
+                        {
+                            <label asp-for="Email" class="ap-label">Giriş E-postası <span class="zorunlu">*</span></label>
+                            <div class="ap-field">
+                                <i class="bi bi-envelope"></i>
+                                <input asp-for="Email" class="ap-input" autocomplete="off" />
+                            </div>
+                            <span asp-validation-for="Email" class="ap-error"></span>
+                            <span class="ap-hint">E-postayı değiştirirseniz hekim yeni adresle giriş yapar; şifresi aynı kalır.</span>
+                        }
+                        else
+                        {
+                            <div class="ap-warn mt-0">
+                                <i class="bi bi-person-x"></i>
+                                <span>Bu hekimin giriş hesabı yok. (Panelden eklenen hekimlerin hesabı otomatik açılır.)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Klinik -->
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">2</span>
+                    <div>
+                        <h2>Klinik</h2>
+                        <p>Hekimin çalıştığı klinik</p>
+                    </div>
+                </div>
+
+                @if (klinikKilitli)
+                {
+                    <input type="hidden" id="kilitliKlinik" name="KlinikId" value="@Model.KlinikId" />
+                    <div class="ap-select-grid">
+                        @foreach (var k in klinikler.Where(x => x.Value == Model.KlinikId.ToString()))
+                        {
+                            <label class="ap-select-card kilitli">
+                                <input type="radio" class="klinik-radio" value="@k.Value" data-ad="@k.Text" checked disabled />
+                                <span class="ap-select-body">
+                                    <i class="bi bi-hospital"></i>
+                                    <span>@k.Text</span>
+                                    <i class="bi bi-lock-fill ap-select-check" style="opacity:1"></i>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                    <div class="ap-warn">
+                        <i class="bi bi-lock"></i>
+                        <span>Bu hekimin randevuları olduğu için kliniği değiştirilemez.</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="ap-select-grid">
+                        @foreach (var k in klinikler)
+                        {
+                            <label class="ap-select-card">
+                                <input type="radio" class="klinik-radio" name="KlinikId" value="@k.Value" data-ad="@k.Text"
+                                       checked="@(Model.KlinikId.ToString() == k.Value)" />
+                                <span class="ap-select-body">
+                                    <i class="bi bi-hospital"></i>
+                                    <span>@k.Text</span>
+                                    <i class="bi bi-check-circle-fill ap-select-check"></i>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                    <span class="ap-hint">Klinik değişirse önceki kliniğin hizmet seçimleri kaldırılır.</span>
+                }
+                <span asp-validation-for="KlinikId" class="ap-error"></span>
+            </div>
+
+            <!-- 3. Uzmanlık ve hizmetler -->
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">3</span>
+                    <div>
+                        <h2>Uzmanlık ve Hizmetler</h2>
+                        <p>Hekimin uzmanlık alanları ve verebildiği hizmetler</p>
+                    </div>
+                </div>
+
+                <div class="ap-section-label">
+                    <span class="ap-label">Uzmanlık Alanları (<span id="uzmanlikSayac">0</span>)</span>
+                </div>
+                @if (!uzmanliklar.Any())
+                {
+                    <div class="ap-warn mt-0"><i class="bi bi-info-circle"></i><span>Henüz uzmanlık alanı tanımlanmamış.</span></div>
+                }
+                else
+                {
+                    <div class="ap-check-chips mb-4">
+                        @foreach (var u in uzmanliklar)
+                        {
+                            <label class="ap-check-chip">
+                                <input type="checkbox" name="SeciliUzmanlikIds" value="@u.UzmanlikAlaniId" data-ad="@u.Ad"
+                                       checked="@seciliUzmanlik.Contains(u.UzmanlikAlaniId)" />
+                                <span><i class="bi bi-check2"></i>@u.Ad</span>
+                            </label>
+                        }
+                    </div>
+                }
+
+                <div class="ap-section-label">
+                    <span class="ap-label">Verebildiği Hizmetler (<span id="hizmetSayac">0</span>)</span>
+                    <button type="button" class="ap-link-btn" id="tumHizmetleriSec"><i class="bi bi-check2-all"></i> Tümünü seç</button>
+                </div>
+
+                <div id="hizmetKlinikSec" class="ap-warn mt-0"><i class="bi bi-hand-index"></i><span>Hizmetleri görmek için önce klinik seçin.</span></div>
+                <div id="hizmetBos" class="ap-warn mt-0 d-none"><i class="bi bi-info-circle"></i><span>Seçilen klinikte henüz hizmet yok.</span></div>
+
+                <div class="ap-select-grid">
+                    @foreach (var h in hizmetler)
+                    {
+                        <label class="ap-select-card d-none" data-hizmet-klinik="@h.KlinikId">
+                            <input type="checkbox" name="SeciliHizmetIds" value="@h.HizmetId"
+                                   checked="@seciliHizmet.Contains(h.HizmetId)" />
+                            <span class="ap-select-body">
+                                <i class="bi bi-clipboard2-pulse"></i>
+                                <span>
+                                    @h.Ad
+                                    <small class="ap-select-sub">@h.SureDakika dk · @h.Ucret.ToString("N0") ₺</small>
+                                </span>
+                                <i class="bi bi-check-circle-fill ap-select-check"></i>
+                            </span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="SeciliHizmetIds" class="ap-error"></span>
+            </div>
+
+            <div class="ap-form-actions">
+                <a asp-action="VeterinerList" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-primary">
+                    <i class="bi bi-check2-circle"></i> Değişiklikleri Kaydet
+                </button>
+            </div>
+
+            <div class="ap-danger-zone">
+                <div>
+                    <h4><i class="bi bi-exclamation-octagon"></i> Hekimi Sil</h4>
+                    <p>Hekim ve giriş hesabı silinir. Randevusu olan hekim silinemez.</p>
+                </div>
+                <a asp-action="DeleteVeteriner" asp-route-id="@Model.VeterinerId" class="ap-btn ap-btn-danger-soft">
+                    <i class="bi bi-trash3"></i> Sil
+                </a>
+            </div>
+        </div>
+
+        <!-- ÖNİZLEME -->
+        <div class="col-lg-4">
+            <div class="ap-preview">
+                <div class="ap-preview-label"><i class="bi bi-eye"></i> Canlı Önizleme</div>
+
+                <div class="ap-card">
+                    <div class="ap-card-top mb-2">
+                        <div class="ap-avatar harf" id="onizHarf">?</div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <h3 class="ap-card-title" id="onizAd">Vet. Hek. @Model.Ad @Model.Soyad</h3>
+                            <span class="ap-tag teal"><i class="bi bi-hospital"></i> <span id="onizKlinik">Klinik seçilmedi</span></span>
+                        </div>
+                    </div>
+                    <div class="ap-email"><i class="bi bi-envelope"></i> <span id="onizEmail">@(Model.Email ?? "Giriş hesabı yok")</span></div>
+                    <div class="ap-tags" id="onizUzmanlik"></div>
+                    <div class="ap-metrics mt-3 mb-0">
+                        <div class="ap-metric">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            <div><strong id="onizHizmet">0</strong><span>Hizmet</span></div>
+                        </div>
+                        <div class="ap-metric">
+                            <i class="bi bi-shield-check"></i>
+                            <div><strong>Veteriner</strong><span>Rol</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ap-tip">
+                    <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                    <ul>
+                        <li>Hizmet seçimini kaldırırsanız hekim o hizmet için yeni randevu alamaz.</li>
+                        <li>Hekimin şifresi bu ekrandan değişmez.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/veteriner-form.js" asp-append-version="true"></script>
+}

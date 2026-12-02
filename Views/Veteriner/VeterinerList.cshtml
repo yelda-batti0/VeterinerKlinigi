@@ -174,8 +174,11 @@ else
                     </div>
 
                     <div class="ap-card-actions">
-                        <a asp-action="UpdateVeteriner" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-light flex-fill">
-                            <i class="bi bi-pencil-square"></i> Düzenle
+                        <a asp-action="VeterinerMusaitlik" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-light flex-fill">
+                            <i class="bi bi-calendar-week"></i> Müsaitlik
+                        </a>
+                        <a asp-action="UpdateVeteriner" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-light" title="Düzenle">
+                            <i class="bi bi-pencil-square"></i>
                         </a>
                         <a asp-action="DeleteVeteriner" asp-route-id="@v.VeterinerId" class="ap-btn ap-btn-danger-soft" title="Sil">
                             <i class="bi bi-trash3"></i>

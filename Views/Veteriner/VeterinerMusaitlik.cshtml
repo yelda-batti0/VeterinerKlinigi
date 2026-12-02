@@ -1,0 +1,366 @@
+﻿@model CreateMusaitlikDto
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var vet = (Veteriner)ViewBag.Veteriner;
+    var klinik = vet.Klinik!;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    string Saat(TimeSpan t) => t.ToString(@"hh\:mm");
+
+    var gunler = new (DayOfWeek Gun, string Ad)[]
+    {
+        (DayOfWeek.Monday, "Pazartesi"), (DayOfWeek.Tuesday, "Salı"), (DayOfWeek.Wednesday, "Çarşamba"),
+        (DayOfWeek.Thursday, "Perşembe"), (DayOfWeek.Friday, "Cuma"), (DayOfWeek.Saturday, "Cumartesi"), (DayOfWeek.Sunday, "Pazar")
+    };
+
+    var musaitlikler = vet.Musaitlikler.OrderBy(m => m.BaslangicSaati).ToList();
+    int calismaGunu = musaitlikler.Select(m => m.Gun).Distinct().Count();
+    double haftalikSaat = musaitlikler.Sum(m => (m.BitisSaati - m.BaslangicSaati).TotalMinutes) / 60.0;
+
+    // Çizelge ölçeği: kliniğin açılış - kapanış aralığı
+    double acilisDk = klinik.AcilisSaati.TotalMinutes;
+    double aralikDk = Math.Max(1, (klinik.KapanisSaati - klinik.AcilisSaati).TotalMinutes);
+    var ortaSaat = TimeSpan.FromMinutes(acilisDk + aralikDk / 2);
+
+    var seciliGunler = Model.Gunler ?? new List<DayOfWeek>();
+    var basHarf = $"{vet.Ad.Substring(0, 1)}{vet.Soyad.Substring(0, 1)}".ToUpper();
+
+    // Hazır saat seçenekleri (kliniğe göre)
+    var oglen = new TimeSpan(12, 0, 0);
+    var ogleden = new TimeSpan(13, 0, 0);
+    bool sabahVar = klinik.AcilisSaati < oglen && klinik.KapanisSaati > oglen;
+    bool ogledenSonraVar = klinik.KapanisSaati > ogleden && klinik.AcilisSaati < ogleden;
+}
+
+<a asp-action="VeterinerList" class="ap-back"><i class="bi bi-arrow-left"></i> Hekimlere dön</a>
+
+<div class="ap-head">
+    <div class="d-flex align-items-center gap-3">
+        <div class="ap-avatar harf">@basHarf</div>
+        <div>
+            <span class="ap-eyebrow mb-1"><i class="bi bi-calendar-week"></i> Müsaitlik Saatleri</span>
+            <h1 class="ap-title">Vet. Hek. @vet.Ad @vet.Soyad</h1>
+            <p class="ap-desc">
+                <i class="bi bi-hospital"></i> @klinik.Ad ·
+                Klinik saatleri <b>@Saat(klinik.AcilisSaati) – @Saat(klinik.KapanisSaati)</b>
+            </p>
+        </div>
+    </div>
+    <a asp-action="UpdateVeteriner" asp-route-id="@vet.VeterinerId" class="ap-btn ap-btn-light">
+        <i class="bi bi-pencil-square"></i> Hekim Bilgileri
+    </a>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <span class="ap-stat-label">Çalışma Günü</span>
+                <span class="ap-stat-value">@calismaGunu / 7</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ap-stat">
+            <div class="ap-stat-icon blue"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <span class="ap-stat-label">Haftalık Toplam</span>
+                <span class="ap-stat-value">@haftalikSaat.ToString("0.#") saat</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ap-stat">
+            <div class="ap-stat-icon purple"><i class="bi bi-list-ul"></i></div>
+            <div>
+                <span class="ap-stat-label">Zaman Aralığı</span>
+                <span class="ap-stat-value">@musaitlikler.Count</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- HAFTALIK TAKVİM -->
+    <div class="col-lg-8">
+        <div class="ap-panel">
+            <div class="ap-panel-head">
+                <span class="ap-step"><i class="bi bi-calendar-week"></i></span>
+                <div>
+                    <h2>Haftalık Çalışma Takvimi</h2>
+                    <p>Üyeler yalnızca bu saatler içinde randevu alabilir</p>
+                </div>
+            </div>
+
+            <div class="ap-scale">
+                <span>@Saat(klinik.AcilisSaati)</span>
+                <span>@Saat(ortaSaat)</span>
+                <span>@Saat(klinik.KapanisSaati)</span>
+            </div>
+
+            @foreach (var g in gunler)
+            {
+                var gunAraliklari = musaitlikler.Where(m => m.Gun == g.Gun).ToList();
+                var gunSaat = gunAraliklari.Sum(m => (m.BitisSaati - m.BaslangicSaati).TotalMinutes) / 60.0;
+
+                <div class="ap-day-row @(gunAraliklari.Any() ? "" : "bos")">
+                    <div class="ap-day-name">
+                        <strong>@g.Ad</strong>
+                        <small>@(gunAraliklari.Any() ? gunSaat.ToString("0.#") + " saat" : "Çalışmıyor")</small>
+                    </div>
+
+                    <div>
+                        <div class="ap-day-track">
+                            @foreach (var m in gunAraliklari)
+                            {
+                                var sol = ((m.BaslangicSaati.TotalMinutes - acilisDk) / aralikDk * 100).ToString("0.##", inv);
+                                var gen = ((m.BitisSaati - m.BaslangicSaati).TotalMinutes / aralikDk * 100).ToString("0.##", inv);
+                                <span class="ap-day-slot" style="left:@sol%;width:@gen%" title="@Saat(m.BaslangicSaati) – @Saat(m.BitisSaati)"></span>
+                            }
+                        </div>
+
+                        <div class="ap-slot-list">
+                            @if (!gunAraliklari.Any())
+                            {
+                                <span class="ap-day-empty">Bu gün için müsaitlik tanımlanmadı</span>
+                            }
+                            @foreach (var m in gunAraliklari)
+                            {
+                                <div class="ap-slot-chip">
+                                    <i class="bi bi-clock"></i> @Saat(m.BaslangicSaati) – @Saat(m.BitisSaati)
+
+                                    <button type="button" class="ap-slot-btn" title="Düzenle"
+                                            data-bs-toggle="modal" data-bs-target="#duzenleModal"
+                                            data-id="@m.MusaitlikId" data-gun="@((int)m.Gun)"
+                                            data-bas="@Saat(m.BaslangicSaati)" data-bit="@Saat(m.BitisSaati)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <form asp-action="DeleteMusaitlik" asp-route-id="@m.MusaitlikId" method="post"
+                                          onsubmit="return confirm('@g.Ad @Saat(m.BaslangicSaati) – @Saat(m.BitisSaati) aralığı silinsin mi?');">
+                                        <button type="submit" class="ap-slot-btn sil" title="Sil"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- EKLEME FORMU -->
+    <div class="col-lg-4">
+        <div class="ap-preview">
+            <form asp-action="CreateMusaitlik" method="post" class="ap-panel mb-0">
+                <input type="hidden" asp-for="VeterinerId" />
+
+                <div class="ap-panel-head">
+                    <span class="ap-step"><i class="bi bi-plus-lg"></i></span>
+                    <div>
+                        <h2>Müsaitlik Ekle</h2>
+                        <p>Seçilen günlerin hepsine eklenir</p>
+                    </div>
+                </div>
+
+                <div asp-validation-summary="ModelOnly" class="ap-summary"></div>
+
+                <!-- Günler -->
+                <div class="ap-section-label">
+                    <span class="ap-label">Günler (<span id="gunSayac">0</span>)</span>
+                </div>
+                <div class="ap-mini-btns">
+                    <button type="button" class="ap-mini-btn" data-gun-sec="haftaici">Hafta içi</button>
+                    <button type="button" class="ap-mini-btn" data-gun-sec="haftasonu">Hafta sonu</button>
+                    <button type="button" class="ap-mini-btn" data-gun-sec="tumu">Tümü</button>
+                    <button type="button" class="ap-mini-btn" data-gun-sec="temizle">Temizle</button>
+                </div>
+                <div class="ap-check-chips mb-1">
+                    @foreach (var g in gunler)
+                    {
+                        <label class="ap-check-chip">
+                            <input type="checkbox" name="Gunler" value="@((int)g.Gun)" checked="@seciliGunler.Contains(g.Gun)" />
+                            <span><i class="bi bi-check2"></i>@g.Ad.Substring(0, 3)</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Gunler" class="ap-error"></span>
+
+                <!-- Saatler -->
+                <div class="ap-label mt-4">Saat Aralığı</div>
+                <div class="ap-chips mb-3">
+                    <button type="button" class="ap-chip" data-saat="@Saat(klinik.AcilisSaati)-@Saat(klinik.KapanisSaati)"><i class="bi bi-sun"></i> Tam gün</button>
+                    @if (sabahVar)
+                    {
+                        <button type="button" class="ap-chip" data-saat="@Saat(klinik.AcilisSaati)-12:00"><i class="bi bi-sunrise"></i> Sabah</button>
+                    }
+                    @if (ogledenSonraVar)
+                    {
+                        <button type="button" class="ap-chip" data-saat="13:00-@Saat(klinik.KapanisSaati)"><i class="bi bi-sunset"></i> Öğleden sonra</button>
+                    }
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label asp-for="BaslangicSaati" class="ap-label">Başlangıç</label>
+                        <div class="ap-field">
+                            <i class="bi bi-play-circle"></i>
+                            <input asp-for="BaslangicSaati" asp-format="{0:hh\:mm}" class="ap-input" />
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="BitisSaati" class="ap-label">Bitiş</label>
+                        <div class="ap-field">
+                            <i class="bi bi-stop-circle"></i>
+                            <input asp-for="BitisSaati" asp-format="{0:hh\:mm}" class="ap-input" />
+                        </div>
+                    </div>
+                </div>
+                <span asp-validation-for="BaslangicSaati" class="ap-error"></span>
+                <span asp-validation-for="BitisSaati" class="ap-error"></span>
+
+                <div class="ap-sure">
+                    <i class="bi bi-hourglass-split"></i>
+                    <span>Süre: <b id="sureBilgi">—</b></span>
+                </div>
+
+                <button type="submit" class="ap-btn ap-btn-primary w-100 mt-3">
+                    <i class="bi bi-calendar-plus"></i> Müsaitlik Ekle
+                </button>
+
+                <div class="ap-tip">
+                    <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                    <ul>
+                        <li>Öğle arası için aynı güne iki ayrı aralık ekleyin (örn. 09:00–12:00 ve 13:00–17:00).</li>
+                        <li>Aynı günde çakışan aralık eklenemez.</li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- DÜZENLEME MODALI -->
+<div class="modal fade ap-modal" id="duzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="UpdateMusaitlik" method="post" class="modal-content">
+            <input type="hidden" name="MusaitlikId" id="duzenleId" />
+            <input type="hidden" name="VeterinerId" value="@vet.VeterinerId" />
+
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Müsaitliği Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <label class="ap-label" for="duzenleGun">Gün</label>
+                <div class="ap-field mb-3">
+                    <i class="bi bi-calendar3"></i>
+                    <select name="Gun" id="duzenleGun" class="ap-input">
+                        @foreach (var g in gunler)
+                        {
+                            <option value="@((int)g.Gun)">@g.Ad</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="ap-label" for="duzenleBas">Başlangıç</label>
+                        <div class="ap-field">
+                            <i class="bi bi-play-circle"></i>
+                            <input type="time" name="BaslangicSaati" id="duzenleBas" class="ap-input" required />
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="ap-label" for="duzenleBit">Bitiş</label>
+                        <div class="ap-field">
+                            <i class="bi bi-stop-circle"></i>
+                            <input type="time" name="BitisSaati" id="duzenleBit" class="ap-input" required />
+                        </div>
+                    </div>
+                </div>
+                <span class="ap-hint">Klinik saatleri: @Saat(klinik.AcilisSaati) – @Saat(klinik.KapanisSaati)</span>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="ap-btn ap-btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="ap-btn ap-btn-primary"><i class="bi bi-check2-circle"></i> Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            // Gün seçimi (DayOfWeek: 0 = Pazar, 1 = Pazartesi ... 6 = Cumartesi)
+            var gunGruplari = {
+                haftaici: [1, 2, 3, 4, 5],
+                haftasonu: [6, 0],
+                tumu: [0, 1, 2, 3, 4, 5, 6],
+                temizle: []
+            };
+
+            function gunSayac() {
+                $('#gunSayac').text($('input[name="Gunler"]:checked').length);
+            }
+
+            $('[data-gun-sec]').on('click', function () {
+                var liste = gunGruplari[$(this).data('gun-sec')];
+                $('input[name="Gunler"]').each(function () {
+                    $(this).prop('checked', liste.indexOf(parseInt(this.value, 10)) > -1);
+                });
+                gunSayac();
+            });
+            $(document).on('change', 'input[name="Gunler"]', gunSayac);
+
+            // Saat aralığı ve süre
+            var $bas = $('#BaslangicSaati'), $bit = $('#BitisSaati');
+
+            function dakika(v) {
+                if (!v) return null;
+                var p = v.split(':');
+                return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+            }
+
+            function sureGuncelle() {
+                var b = ($bas.val() || '').substring(0, 5), s = ($bit.val() || '').substring(0, 5);
+                var a = dakika(b), k = dakika(s);
+                if (a !== null && k !== null && k > a) {
+                    var fark = k - a;
+                    $('#sureBilgi').text(Math.floor(fark / 60) + ' saat' + (fark % 60 ? ' ' + (fark % 60) + ' dk' : ''));
+                } else {
+                    $('#sureBilgi').text('—');
+                }
+                $('[data-saat]').each(function () {
+                    $(this).toggleClass('active', $(this).data('saat') === b + '-' + s);
+                });
+            }
+
+            $('[data-saat]').on('click', function () {
+                var p = String($(this).data('saat')).split('-');
+                $bas.val(p[0]);
+                $bit.val(p[1]);
+                sureGuncelle();
+            });
+            $bas.add($bit).on('input change', sureGuncelle);
+
+            // Düzenleme modalını seçilen aralığın bilgileriyle doldur
+            $('#duzenleModal').on('show.bs.modal', function (e) {
+                var $b = $(e.relatedTarget);
+                $('#duzenleId').val($b.data('id'));
+                $('#duzenleGun').val($b.data('gun'));
+                $('#duzenleBas').val($b.data('bas'));
+                $('#duzenleBit').val($b.data('bit'));
+            });
+
+            gunSayac();
+            sureGuncelle();
+        });
+    </script>
+}

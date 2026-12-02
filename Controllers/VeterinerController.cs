@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Context;
+using VeterinerKlinigi.Dtos.MusaitlikDtos;
 using VeterinerKlinigi.Dtos.VeterinerDtos;
 using VeterinerKlinigi.Entities;
 
@@ -318,6 +319,173 @@ namespace VeterinerKlinigi.Controllers
             TempData["Basari"] = $"Vet. Hek. {adSoyad} ve giriş hesabı silindi.";
             return RedirectToAction(nameof(VeterinerList));
         }
+
+
+        // ================= MÜSAİTLİK =================
+        [HttpGet]
+        public async Task<IActionResult> VeterinerMusaitlik(int id)
+        {
+            var veteriner = await MusaitlikVeterineriGetirAsync(id);
+            if (veteriner == null)
+            {
+                TempData["Hata"] = "Veteriner bulunamadı.";
+                return RedirectToAction(nameof(VeterinerList));
+            }
+
+            ViewBag.Veteriner = veteriner;
+
+            // Form varsayılanı: kliniğin çalışma saatleri
+            var dto = new CreateMusaitlikDto
+            {
+                VeterinerId = id,
+                BaslangicSaati = veteriner.Klinik!.AcilisSaati,
+                BitisSaati = veteriner.Klinik!.KapanisSaati
+            };
+            return View(dto);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateMusaitlik(CreateMusaitlikDto dto)
+        {
+            dto.Gunler ??= new List<DayOfWeek>();
+
+            var veteriner = await MusaitlikVeterineriGetirAsync(dto.VeterinerId);
+            if (veteriner == null)
+            {
+                TempData["Hata"] = "Veteriner bulunamadı.";
+                return RedirectToAction(nameof(VeterinerList));
+            }
+
+            var gunler = dto.Gunler.Distinct().ToList();
+            if (!gunler.Any())
+                ModelState.AddModelError("Gunler", "En az bir gün seçmelisiniz.");
+
+            foreach (var hata in MusaitlikKontrol(veteriner, gunler, dto.BaslangicSaati, dto.BitisSaati, null))
+                ModelState.AddModelError(string.Empty, hata);
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Veteriner = veteriner;
+                return View("VeterinerMusaitlik", dto);
+            }
+
+            foreach (var gun in gunler)
+            {
+                _context.Musaitlikler.Add(new Musaitlik
+                {
+                    Gun = gun,
+                    BaslangicSaati = dto.BaslangicSaati,
+                    BitisSaati = dto.BitisSaati,
+                    VeterinerId = dto.VeterinerId
+                });
+            }
+            await _context.SaveChangesAsync();
+
+            TempData["Basari"] = $"{gunler.Count} gün için {dto.BaslangicSaati.ToString(@"hh\:mm")} – {dto.BitisSaati.ToString(@"hh\:mm")} müsaitliği eklendi.";
+            return RedirectToAction(nameof(VeterinerMusaitlik), new { id = dto.VeterinerId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateMusaitlik(UpdateMusaitlikDto dto)
+        {
+            var veteriner = await MusaitlikVeterineriGetirAsync(dto.VeterinerId);
+            var musaitlik = veteriner?.Musaitlikler.FirstOrDefault(x => x.MusaitlikId == dto.MusaitlikId);
+
+            if (veteriner == null || musaitlik == null)
+            {
+                TempData["Hata"] = "Müsaitlik kaydı bulunamadı.";
+                return RedirectToAction(nameof(VeterinerList));
+            }
+
+            var hatalar = MusaitlikKontrol(veteriner, new List<DayOfWeek> { dto.Gun }, dto.BaslangicSaati, dto.BitisSaati, dto.MusaitlikId);
+            if (hatalar.Any())
+            {
+                TempData["Hata"] = string.Join(" ", hatalar);
+                return RedirectToAction(nameof(VeterinerMusaitlik), new { id = dto.VeterinerId });
+            }
+
+            musaitlik.Gun = dto.Gun;
+            musaitlik.BaslangicSaati = dto.BaslangicSaati;
+            musaitlik.BitisSaati = dto.BitisSaati;
+            await _context.SaveChangesAsync();
+
+            TempData["Basari"] = $"{GunAdi(dto.Gun)} müsaitliği güncellendi.";
+            return RedirectToAction(nameof(VeterinerMusaitlik), new { id = dto.VeterinerId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteMusaitlik(int id)
+        {
+            var musaitlik = await _context.Musaitlikler.FindAsync(id);
+            if (musaitlik == null)
+            {
+                TempData["Hata"] = "Müsaitlik kaydı bulunamadı.";
+                return RedirectToAction(nameof(VeterinerList));
+            }
+
+            var veterinerId = musaitlik.VeterinerId;
+            _context.Musaitlikler.Remove(musaitlik);
+            await _context.SaveChangesAsync();
+
+            TempData["Basari"] = $"{GunAdi(musaitlik.Gun)} {musaitlik.BaslangicSaati.ToString(@"hh\:mm")} – {musaitlik.BitisSaati.ToString(@"hh\:mm")} müsaitliği silindi.";
+            return RedirectToAction(nameof(VeterinerMusaitlik), new { id = veterinerId });
+        }
+
+        private Task<Veteriner?> MusaitlikVeterineriGetirAsync(int veterinerId)
+        {
+            return _context.Veterinerler
+                .Include(x => x.Klinik)
+                .Include(x => x.Musaitlikler)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(x => x.VeterinerId == veterinerId);
+        }
+
+        // Müsaitlik kuralları: saat sırası, en az 15 dk, klinik saatleri içinde, aynı günde çakışma yok
+        private static List<string> MusaitlikKontrol(Veteriner veteriner, List<DayOfWeek> gunler,
+            TimeSpan baslangic, TimeSpan bitis, int? haricMusaitlikId)
+        {
+            var hatalar = new List<string>();
+
+            if (bitis <= baslangic)
+            {
+                hatalar.Add("Bitiş saati, başlangıç saatinden sonra olmalıdır.");
+                return hatalar;
+            }
+
+            if ((bitis - baslangic).TotalMinutes < 15)
+                hatalar.Add("Müsaitlik aralığı en az 15 dakika olmalıdır.");
+
+            var klinik = veteriner.Klinik!;
+            if (baslangic < klinik.AcilisSaati || bitis > klinik.KapanisSaati)
+                hatalar.Add($"Saatler kliniğin çalışma saatleri ({klinik.AcilisSaati.ToString(@"hh\:mm")} – {klinik.KapanisSaati.ToString(@"hh\:mm")}) içinde olmalıdır.");
+
+            foreach (var gun in gunler)
+            {
+                var cakisan = veteriner.Musaitlikler.FirstOrDefault(m =>
+                    m.Gun == gun &&
+                    m.MusaitlikId != haricMusaitlikId &&
+                    baslangic < m.BitisSaati && bitis > m.BaslangicSaati);
+
+                if (cakisan != null)
+                    hatalar.Add($"{GunAdi(gun)} günündeki {cakisan.BaslangicSaati.ToString(@"hh\:mm")} – {cakisan.BitisSaati.ToString(@"hh\:mm")} aralığıyla çakışıyor.");
+            }
+
+            return hatalar;
+        }
+
+        private static string GunAdi(DayOfWeek gun) => gun switch
+        {
+            DayOfWeek.Monday => "Pazartesi",
+            DayOfWeek.Tuesday => "Salı",
+            DayOfWeek.Wednesday => "Çarşamba",
+            DayOfWeek.Thursday => "Perşembe",
+            DayOfWeek.Friday => "Cuma",
+            DayOfWeek.Saturday => "Cumartesi",
+            _ => "Pazar"
+        };
 
         // ================= YARDIMCILAR =================
         private async Task FormVerileriniYukleAsync()

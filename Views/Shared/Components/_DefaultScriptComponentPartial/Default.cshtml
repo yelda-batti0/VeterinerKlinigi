@@ -89,4 +89,182 @@
                 $(this).find('i').toggleClass('bi-eye bi-eye-slash');
             }
         });
+
+</script>
+
+<script>
+    // Hero'daki sayılar: ekranda görününce 0'dan gerçek değere sayarak artar
+    (function () {
+        var sayaclar = document.querySelectorAll('[data-sayac]');
+        if (!sayaclar.length) return;
+
+        // "Animasyonları azalt" tercihi açıksa sayılar olduğu gibi kalsın
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        function saydir(el) {
+            var hedef = parseInt(el.getAttribute('data-sayac'), 10) || 0;
+            var sure = 1800;          // ms
+            var baslangic = null;
+
+            function adim(zaman) {
+                if (baslangic === null) baslangic = zaman;
+                var oran = Math.min((zaman - baslangic) / sure, 1);
+                var yumusak = 1 - Math.pow(1 - oran, 3);   // başta hızlı, sonda yavaş
+                el.textContent = Math.round(hedef * yumusak).toLocaleString('tr-TR');
+                if (oran < 1) requestAnimationFrame(adim);
+            }
+
+            requestAnimationFrame(adim);
+        }
+
+        // Başlangıçta hepsi 0
+        sayaclar.forEach(function (el) { el.textContent = '0'; });
+
+        function baslat(el) {
+            // Sayılar sırayla başlasın (0 ms, 150 ms, 300 ms)
+            var sira = Array.prototype.indexOf.call(sayaclar, el);
+            setTimeout(function () { saydir(el); }, sira * 150);
+        }
+
+        if ('IntersectionObserver' in window) {
+            var gozlemci = new IntersectionObserver(function (girisler) {
+                girisler.forEach(function (giris) {
+                    if (giris.isIntersecting) {
+                        baslat(giris.target);
+                        gozlemci.unobserve(giris.target);   // bir kere çalışsın
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            sayaclar.forEach(function (el) { gozlemci.observe(el); });
+        } else {
+            sayaclar.forEach(baslat);
+        }
+    })();
+</script>
+
+<script>
+    // "Nasıl Çalışır?": sayfa kaydırıldıkça çizgi dolar, adımlar belirir ve noktalar yanar
+    (function () {
+        var surec = document.querySelector('[data-surec]');
+        if (!surec) return;
+
+        var adimlar = surec.querySelectorAll('[data-adim]');
+        var cizgi = surec.querySelector('.surec-cizgi');
+        var dolgu = surec.querySelector('.surec-dolgu');
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            surec.classList.add('animasyonlu');
+        }
+
+        // Çizgiyi ilk noktanın ortasından son noktanın ortasına kadar uzat
+        function olcu() {
+            var ilk = adimlar[0], son = adimlar[adimlar.length - 1];
+            var ilkMerkez = ilk.offsetTop + ilk.querySelector('.surec-nokta').offsetHeight / 2;
+            var sonMerkez = son.offsetTop + son.querySelector('.surec-nokta').offsetHeight / 2;
+            cizgi.style.top = ilkMerkez + 'px';
+            cizgi.style.height = (sonMerkez - ilkMerkez) + 'px';
+        }
+
+        var bekliyor = false;
+
+        function guncelle() {
+            bekliyor = false;
+            var ekran = window.innerHeight;
+            var okumaCizgisi = ekran * 0.6;   // ekranın %60'ına gelen kısım "okunmuş" sayılır
+
+            // Çizginin dolan kısmı
+            var c = cizgi.getBoundingClientRect();
+            var dolan = Math.max(0, Math.min(okumaCizgisi - c.top, c.height));
+            dolgu.style.height = dolan + 'px';
+
+            // Adımlar: ekrana girince belirsin, okuma çizgisini geçince noktası yansın
+            adimlar.forEach(function (adim) {
+                var n = adim.querySelector('.surec-nokta').getBoundingClientRect();
+                var merkez = n.top + n.height / 2;
+                if (merkez < ekran * 0.9) adim.classList.add('gorundu');
+                adim.classList.toggle('aktif', merkez <= okumaCizgisi);
+            });
+        }
+
+        function istek() {
+            if (!bekliyor) {
+                bekliyor = true;
+                requestAnimationFrame(guncelle);
+            }
+        }
+
+        window.addEventListener('scroll', istek, { passive: true });
+        window.addEventListener('resize', function () { olcu(); istek(); });
+        window.addEventListener('load', function () { olcu(); istek(); });   // yazı tipi yüklenince ölçüler değişebilir
+
+        olcu();
+        guncelle();
+    })();
+</script>
+
+        <script>
+    // Sıkça Sorulan Sorular: soruya tıklanınca yanıt sohbet balonu olarak gelir
+    (function () {
+        var $govde = $('[data-sss-govde]');
+        if (!$govde.length) return;
+
+        var ilkHali = $govde.html();   // "Temizle" için hoş geldin mesajı
+        var mesgul = false;            // yanıt gelirken yeni tıklama beklesin
+
+        function asagiKaydir() {
+            $govde.stop().animate({ scrollTop: $govde[0].scrollHeight }, 300);
+        }
+
+        function botMesaji() {
+            return $('<div class="sss-mesaj bot">' +
+                        '<span class="sss-avatar"><span class="material-symbols-outlined">pets</span></span>' +
+                        '<div class="sss-balon"></div>' +
+                     '</div>');
+        }
+
+        $(document).on('click', '[data-sss-soru]', function () {
+            if (mesgul) return;
+            mesgul = true;
+
+            var $soru = $(this);
+            $('[data-sss-soru]').removeClass('aktif');
+            $soru.addClass('aktif sorulan');
+
+            // 1) Kullanıcının sorusu (sağda)
+            var $kullanici = $('<div class="sss-mesaj kullanici"><div class="sss-balon"></div></div>');
+            $kullanici.find('.sss-balon').text($soru.find('.sss-metin').text());
+            $govde.append($kullanici);
+            asagiKaydir();
+
+            // 2) "yazıyor..." göstergesi
+            var $yaziyor = botMesaji();
+            $yaziyor.find('.sss-balon').addClass('yaziyor').html('<span></span><span></span><span></span>');
+            setTimeout(function () {
+                $govde.append($yaziyor);
+                asagiKaydir();
+            }, 350);
+
+            // 3) Yanıt (solda)
+            setTimeout(function () {
+                $yaziyor.remove();
+                var $cevap = botMesaji();
+                $cevap.find('.sss-balon').text($soru.data('cevap'));
+                $govde.append($cevap);
+                asagiKaydir();
+                mesgul = false;
+            }, 1400);
+
+            // Telefonda sohbet paneli altta kaldığı için oraya kaydır
+            if (window.innerWidth < 992) {
+                document.getElementById('sssChat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        $(document).on('click', '[data-sss-temizle]', function () {
+            if (mesgul) return;
+            $govde.html(ilkHali);
+            $('[data-sss-soru]').removeClass('aktif sorulan');
+        });
+    })();
 </script>

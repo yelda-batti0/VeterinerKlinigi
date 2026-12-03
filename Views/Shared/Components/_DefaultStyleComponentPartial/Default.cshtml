@@ -755,4 +755,77 @@
             margin-left: 0;
         }
     }
+
+        /* Sayaç animasyonunda rakamlar eşit genişlikte (kutu titremesin) */
+    [data-sayac] { font-variant-numeric: tabular-nums; }
+
+
+        /* =========================================
+       NASIL ÇALIŞIR - dikey zaman çizelgesi
+       ========================================= */
+    .surec-head { position: sticky; top: 120px; }
+    @@media (max-width: 991.98px) { .surec-head { position: static; } }
+
+    .surec { position: relative; }
+    .surec-cizgi { position: absolute; left: 27px; width: 2px; background: rgba(188,201,198,.6); border-radius: 2px; }
+    .surec-dolgu { position: absolute; left: 0; top: 0; width: 100%; height: 0; border-radius: 2px; background: linear-gradient(180deg, var(--primary), var(--secondary)); }
+
+    .surec-adim { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 1.5rem; padding-bottom: 3.5rem; transition: opacity .7s ease, transform .7s ease; }
+    .surec-adim:last-child { padding-bottom: 0; }
+
+    .surec-nokta { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--outline-variant); color: var(--outline); transition: background .4s, border-color .4s, color .4s, box-shadow .4s; }
+    .surec-nokta .material-symbols-outlined { font-size: 26px; }
+    .surec-adim.aktif .surec-nokta { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 8px rgba(0,104,95,.1); }
+
+    .surec-no { display: block; padding-top: .3rem; margin-bottom: .35rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+    .surec-icerik h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; margin: 0 0 .5rem; }
+    .surec-icerik p { color: var(--text-muted); line-height: 1.7; margin: 0 0 .75rem; max-width: 34rem; }
+    .surec-etiket { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 700; color: var(--primary); }
+    .surec-etiket .material-symbols-outlined { font-size: 18px; }
+
+    /* Animasyon yalnızca JS "animasyonlu" sınıfını ekleyince devreye girer */
+    .surec.animasyonlu .surec-adim:not(.gorundu) { opacity: 0; transform: translateY(32px); }
+
+
+        /* =========================================
+       SIKÇA SORULAN SORULAR (sohbet görünümü)
+       ========================================= */
+    .sss-liste { display: grid; gap: .75rem; }
+    .sss-soru { width: 100%; display: flex; align-items: center; gap: 1rem; text-align: left; background: #fff; border: 1px solid rgba(188,201,198,.5); border-radius: 18px; padding: 1rem 1.25rem; box-shadow: var(--shadow-sm); transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .sss-soru:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateX(4px); }
+    .sss-no { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-high); color: var(--primary); font-weight: 800; transition: background .2s, color .2s; }
+    .sss-metin { flex: 1; font-weight: 700; color: var(--text); font-size: .98rem; line-height: 1.4; }
+    .sss-ok { color: var(--outline); transition: transform .2s, color .2s; }
+    .sss-soru.sorulan .sss-no { background: rgba(137,245,231,.45); }
+    .sss-soru.aktif { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0,104,95,.1); }
+    .sss-soru.aktif .sss-no { background: var(--primary); color: #fff; }
+    .sss-soru.aktif .sss-ok { color: var(--primary); transform: translateX(4px); }
+
+    .sss-chat { position: sticky; top: 110px; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow-md); border: 1px solid rgba(188,201,198,.4); }
+    @@media (max-width: 991.98px) { .sss-chat { position: static; } }
+    .sss-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.4rem; color: #fff; background: linear-gradient(90deg, #0f766e, #0e7490, #0284c7); }
+    .sss-chat-head strong { display: block; font-size: 1.05rem; font-weight: 800; }
+    .sss-chat-head small { display: flex; align-items: center; gap: .4rem; font-size: .75rem; opacity: .9; }
+    .sss-chat-head .baslik-ikon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.15); }
+    .cevrimici { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 0 3px rgba(110,231,183,.25); }
+    .sss-temizle { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: rgba(255,255,255,.15); color: #fff; font-weight: 700; font-size: .8rem; padding: .45rem .8rem; border-radius: 10px; transition: background .2s; }
+    .sss-temizle:hover { background: rgba(255,255,255,.28); }
+    .sss-temizle .material-symbols-outlined { font-size: 18px; }
+
+    .sss-chat-body { height: 520px; overflow-y: auto; padding: 1.5rem 1.25rem; background: var(--surface-low); display: flex; flex-direction: column; gap: 1rem; }
+    .sss-mesaj { display: flex; align-items: flex-end; gap: .6rem; max-width: 88%; animation: sssGir .35s ease both; }
+    .sss-mesaj.kullanici { align-self: flex-end; }
+    .sss-avatar { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--primary); color: #fff; }
+    .sss-avatar .material-symbols-outlined { font-size: 20px; }
+    .sss-balon { background: #fff; color: var(--text); padding: .85rem 1.1rem; border-radius: 18px 18px 18px 6px; font-size: .92rem; line-height: 1.65; box-shadow: var(--shadow-sm); }
+    .sss-mesaj.kullanici .sss-balon { background: var(--primary); color: #fff; font-weight: 600; border-radius: 18px 18px 6px 18px; }
+
+    .sss-balon.yaziyor { display: flex; gap: 5px; padding: 1rem 1.1rem; }
+    .sss-balon.yaziyor span { width: 8px; height: 8px; border-radius: 50%; background: var(--outline); animation: sssNokta 1s infinite ease-in-out; }
+    .sss-balon.yaziyor span:nth-child(2) { animation-delay: .15s; }
+    .sss-balon.yaziyor span:nth-child(3) { animation-delay: .3s; }
+
+    @@keyframes sssGir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @@keyframes sssNokta { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+
 </style>

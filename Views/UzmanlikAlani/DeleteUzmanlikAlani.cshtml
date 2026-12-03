@@ -1,0 +1,63 @@
+﻿@model DeleteUzmanlikAlaniDto
+@{
+    ViewData["Title"] = "Uzmanlık Sil";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var hekimler = ViewBag.Hekimler as List<Veteriner> ?? new List<Veteriner>();
+}
+
+<a asp-action="UzmanlikAlaniList" class="ap-back"><i class="bi bi-arrow-left"></i> Uzmanlık alanlarına dön</a>
+
+<div class="ap-delete">
+    <div class="ap-delete-top">
+        <div class="ap-delete-icon"><i class="bi bi-trash3"></i></div>
+        <h1>Uzmanlık alanını silmek istiyor musunuz?</h1>
+        <p>Bu işlem geri alınamaz.</p>
+    </div>
+
+    <div class="ap-delete-body">
+        <div class="ap-delete-item">
+            <div class="ap-uz-icon t0"><i class="bi bi-award"></i></div>
+            <div style="min-width:0">
+                <h3 class="ap-card-title mb-0">@Model.Ad</h3>
+                <span class="ap-uz-count">@Model.VeterinerSayisi hekimde tanımlı</span>
+            </div>
+        </div>
+
+        @if (hekimler.Any())
+        {
+            <div class="ap-warn mb-3 mt-0">
+                <i class="bi bi-info-circle"></i>
+                <span>Bu uzmanlık aşağıdaki <b>@hekimler.Count hekimden</b> kaldırılacak. Hekimlerin kendisi silinmez.</span>
+            </div>
+
+            <ul class="ap-person-list mb-3">
+                @foreach (var h in hekimler.Take(6))
+                {
+                    <li>
+                        <span class="ap-mini-avatar">@($"{h.Ad.Substring(0, 1)}{h.Soyad.Substring(0, 1)}".ToUpper())</span>
+                        <div style="min-width:0">
+                            Vet. Hek. @h.Ad @h.Soyad
+                            <small>@h.Klinik?.Ad</small>
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (hekimler.Count > 6)
+            {
+                <p class="ap-hint mb-3">ve @(hekimler.Count - 6) hekim daha...</p>
+            }
+        }
+
+        <form asp-action="DeleteUzmanlikAlani" method="post">
+            <input type="hidden" asp-for="UzmanlikAlaniId" />
+
+            <div class="ap-delete-actions">
+                <a asp-action="UzmanlikAlaniList" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-danger">
+                    <i class="bi bi-trash3"></i> Evet, Sil
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

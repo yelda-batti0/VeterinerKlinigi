@@ -1,0 +1,79 @@
+﻿@{
+    var sorular = new (string Soru, string Cevap)[]
+    {
+        ("VetKlinik nedir?",
+         "VetKlinik, anlaşmalı veteriner kliniklerinden online randevu alabildiğiniz ve evcil hayvanınızın sağlık bilgilerini tek yerden takip edebildiğiniz bir randevu ve hasta takip sistemidir. Klinikleri, hizmetleri ve uzman hekimleri inceleyip size uygun olanı seçebilirsiniz."),
+
+        ("Randevu almak için üye olmam gerekiyor mu?",
+         "Evet. Ücretsiz bir hesap oluşturduktan sonra evcil hayvanlarınızı ekleyip randevu alabilirsiniz. Randevularınız ve hayvanlarınızın bilgileri hesabınıza bağlıdır; bu bilgileri yalnızca siz ve ilgili hekim görebilir."),
+
+        ("Randevumu nasıl alırım?",
+         "Giriş yaptıktan sonra sırasıyla evcil hayvanınızı, almak istediğiniz hizmeti, kliniği ve hekimi seçersiniz. Sistem size yalnızca hekimin müsait olduğu ve seçtiğiniz hizmetin süresine göre başka randevuyla çakışmayan saatleri gösterir; uygun saati seçip randevunuzu oluşturursunuz."),
+
+        ("Randevum hemen kesinleşir mi?",
+         "Randevunuz önce \"Bekliyor\" durumunda oluşturulur. Ardından hekim ya da klinik yönetimi randevuyu onaylar veya reddeder. Randevunuzun güncel durumunu hesabınızdaki randevularım sayfasından takip edebilirsiniz."),
+
+        ("Birden fazla evcil hayvan ekleyebilir miyim?",
+         "Elbette. Hesabınıza istediğiniz kadar evcil hayvan ekleyebilirsiniz. Her biri için tür, ırk, doğum tarihi ve kilo bilgisini girebilir, isterseniz bir de fotoğraf yükleyebilirsiniz."),
+
+        ("Aşı takvimini nasıl takip ederim?",
+         "Her evcil hayvanınız için aşı adı, yapıldığı tarih ve bir sonraki doz tarihiyle aşı kaydı tutabilirsiniz. Yaklaşan aşı tarihleri hesabınızda görünür; böylece hiçbir dozu kaçırmazsınız."),
+
+        ("Muayene sonrası notları görebilir miyim?",
+         "Evet. Randevunuz tamamlandığında hekiminiz muayeneyle ilgili notunu sisteme girer. Bu notları geçmiş randevularınızın detayında istediğiniz zaman görüntüleyebilirsiniz."),
+
+        ("Hizmet ücretleri nereden belli oluyor?",
+         "Her hizmetin süresi ve ücreti kliniğe göre belirlenir; ana sayfadaki hizmet kartlarında başlangıç ücretlerini görebilirsiniz. Randevu alırken seçtiğiniz kliniğin ücreti ve süresi randevunuza kaydedilir; sonradan fiyat değişse bile alınmış randevunuz etkilenmez.")
+    };
+}
+
+<section class="section" id="sss">
+    <div class="site-px">
+        <div class="section-head text-center mx-auto">
+            <span class="eyebrow">Merak Edilenler</span>
+            <h2 class="section-title">Sıkça Sorulan Sorular</h2>
+            <p class="section-desc">Merak ettiğiniz bir soruya tıklayın, yanıtı hemen yanda sohbet şeklinde görüntüleyin.</p>
+        </div>
+
+        <div class="row g-4 align-items-start">
+            <!-- Sorular -->
+            <div class="col-lg-6">
+                <div class="sss-liste">
+                    @for (int i = 0; i < sorular.Length; i++)
+                    {
+                        <button type="button" class="sss-soru" data-sss-soru data-cevap="@sorular[i].Cevap">
+                            <span class="sss-no">@(i + 1)</span>
+                            <span class="sss-metin">@sorular[i].Soru</span>
+                            <span class="material-symbols-outlined sss-ok">chevron_right</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Sohbet paneli -->
+            <div class="col-lg-6">
+                <div class="sss-chat" id="sssChat">
+                    <div class="sss-chat-head">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="baslik-ikon"><span class="material-symbols-outlined">forum</span></span>
+                            <div>
+                                <strong>Sıkça Sorulan Sorular</strong>
+                                <small><span class="cevrimici"></span>Bir soru seçin, yanıtı burada görünsün</small>
+                            </div>
+                        </div>
+                        <button type="button" class="sss-temizle" data-sss-temizle>
+                            <span class="material-symbols-outlined">refresh</span>Temizle
+                        </button>
+                    </div>
+
+                    <div class="sss-chat-body" data-sss-govde>
+                        <div class="sss-mesaj bot">
+                            <span class="sss-avatar"><span class="material-symbols-outlined">pets</span></span>
+                            <div class="sss-balon">Merhaba! 🐾 Sıkça sorulan sorular bölümüne hoş geldiniz. Soldaki listeden bir soru seçerek yanıtını sohbet şeklinde görebilirsiniz.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

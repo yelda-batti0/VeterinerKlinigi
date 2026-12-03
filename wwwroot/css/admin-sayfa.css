@@ -1449,6 +1449,189 @@ textarea.ap-input {
 }
 
 /* =====================================================
+   Uzmanlık Alanları
+   ===================================================== */
+.ap-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    align-items: center;
+    background: linear-gradient(135deg, var(--ap-brand-soft), var(--ap-blue-soft));
+    border: 1px solid #ccfbf1;
+    border-radius: var(--ap-radius);
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+.ap-quick-title {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    font-weight: 800;
+    color: var(--ap-brand-dark);
+    font-size: .92rem;
+}
+
+    .ap-quick-title > i {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: var(--ap-brand);
+        font-size: 1.1rem;
+    }
+
+    .ap-quick-title small {
+        display: block;
+        font-weight: 600;
+        font-size: .75rem;
+        color: var(--ap-muted);
+    }
+
+.ap-quick form {
+    display: flex;
+    gap: .5rem;
+    flex: 1 1 340px;
+    margin: 0;
+}
+
+.ap-quick .ap-field {
+    flex: 1;
+}
+
+.ap-quick .ap-input {
+    background: #fff;
+}
+
+.ap-uz-card {
+    padding: 1.15rem;
+}
+
+.ap-uz-head {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1rem;
+}
+
+.ap-uz-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+    .ap-uz-icon.t0 {
+        background: var(--ap-brand-soft);
+        color: var(--ap-brand);
+    }
+
+    .ap-uz-icon.t1 {
+        background: var(--ap-blue-soft);
+        color: var(--ap-blue);
+    }
+
+    .ap-uz-icon.t2 {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .ap-uz-icon.t3 {
+        background: var(--ap-amber-soft);
+        color: #d97706;
+    }
+
+.ap-uz-count {
+    font-size: .78rem;
+    color: var(--ap-muted);
+    font-weight: 600;
+}
+
+.ap-avatar-stack {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    margin-bottom: 1rem;
+}
+
+    .ap-avatar-stack span {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: .68rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(135deg, var(--ap-brand), var(--ap-blue));
+        border: 2px solid #fff;
+        margin-left: -8px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+    }
+
+        .ap-avatar-stack span:first-child {
+            margin-left: 0;
+        }
+
+        .ap-avatar-stack span.fazla {
+            background: #e2e8f0;
+            color: var(--ap-muted);
+        }
+
+.ap-stack-empty {
+    font-size: .8rem;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.ap-person-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .5rem;
+}
+
+    .ap-person-list li {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .55rem .7rem;
+        border: 1px solid var(--ap-border);
+        border-radius: 12px;
+        font-size: .85rem;
+        font-weight: 700;
+        color: var(--ap-text);
+        background: #fff;
+    }
+
+        .ap-person-list li small {
+            display: block;
+            font-weight: 600;
+            color: var(--ap-muted);
+            font-size: .74rem;
+        }
+
+.ap-mini-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: .72rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ap-brand), var(--ap-blue));
+    flex-shrink: 0;
+}
+
+
+/* =====================================================
    MOBİL (her zaman dosyanın EN SONUNDA kalmalı)
    ===================================================== */
 @media (max-width: 575.98px) {

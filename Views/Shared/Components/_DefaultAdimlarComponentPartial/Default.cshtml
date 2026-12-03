@@ -1,43 +1,70 @@
 ﻿<section class="section bg-surface-low">
     <div class="site-px">
-        <div class="section-head">
-            <span class="eyebrow">Süreç Nasıl İlerler?</span>
-            <h2 class="section-title">Nasıl Çalışır?</h2>
-            <p class="section-desc">Üç basit adımda sevimli dostunuz için sağlık randevusu planlayın.</p>
-        </div>
+        <div class="row g-5">
+            <!-- Sol: başlık (masaüstünde sabit durur) -->
+            <div class="col-lg-5">
+                <div class="surec-head">
+                    <span class="eyebrow">Süreç Nasıl İlerler?</span>
+                    <h2 class="section-title">Nasıl Çalışır?</h2>
+                    <p class="section-desc">
+                        Dört basit adımda sevimli dostunuz için sağlık randevusu planlayın,
+                        tüm süreci tek hesaptan takip edin.
+                    </p>
 
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="vk-card step-card">
-                    <span class="step-no">01</span>
-                    <div>
-                        <div class="icon-box lg"><span class="material-symbols-outlined">person_add</span></div>
-                        <h3>Üye Olun</h3>
-                        <p>Saniyeler içinde ücretsiz hesabınızı oluşturun ve sisteme giriş yapın.</p>
-                    </div>
-                    <div class="step-foot"><span>Hızlı Kayıt</span><span class="material-symbols-outlined">check_circle</span></div>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Hesap" asp-action="Register" class="btn-vk btn-vk-primary btn-vk-lg mt-4">
+                            <span>Hemen Başlayın</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </a>
+                    }
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="vk-card step-card">
-                    <span class="step-no">02</span>
-                    <div>
-                        <div class="icon-box lg"><span class="material-symbols-outlined">pets</span></div>
-                        <h3>Dostunuzu Ekleyin</h3>
-                        <p>Evcil hayvanınızın tür, ırk, doğum tarihi, kilo ve aşı bilgilerini sisteme kaydedin.</p>
+
+            <!-- Sağ: dikey adımlar -->
+            <div class="col-lg-7">
+                <div class="surec" data-surec>
+                    <div class="surec-cizgi"><span class="surec-dolgu"></span></div>
+
+                    <div class="surec-adim" data-adim>
+                        <div class="surec-nokta"><span class="material-symbols-outlined">person_add</span></div>
+                        <div class="surec-icerik">
+                            <span class="surec-no">Adım 01</span>
+                            <h3>Üye Olun</h3>
+                            <p>Saniyeler içinde ücretsiz hesabınızı oluşturun ve sisteme giriş yapın.</p>
+                            <span class="surec-etiket"><span class="material-symbols-outlined">check_circle</span>Hızlı Kayıt</span>
+                        </div>
                     </div>
-                    <div class="step-foot"><span>Aşı Takvimi</span><span class="material-symbols-outlined">check_circle</span></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="vk-card step-card">
-                    <span class="step-no">03</span>
-                    <div>
-                        <div class="icon-box lg"><span class="material-symbols-outlined">event_available</span></div>
-                        <h3>Randevu Alın</h3>
-                        <p>Hizmeti, kliniği ve hekimi seçip uygun saate randevunuzu oluşturun; hekim onayıyla kesinleşsin.</p>
+
+                    <div class="surec-adim" data-adim>
+                        <div class="surec-nokta"><span class="material-symbols-outlined">pets</span></div>
+                        <div class="surec-icerik">
+                            <span class="surec-no">Adım 02</span>
+                            <h3>Dostunuzu Ekleyin</h3>
+                            <p>Evcil hayvanınızın tür, ırk, doğum tarihi, kilo ve aşı bilgilerini sisteme kaydedin.</p>
+                            <span class="surec-etiket"><span class="material-symbols-outlined">check_circle</span>Aşı Takvimi</span>
+                        </div>
                     </div>
-                    <div class="step-foot"><span>Hekim Onayı</span><span class="material-symbols-outlined">check_circle</span></div>
+
+                    <div class="surec-adim" data-adim>
+                        <div class="surec-nokta"><span class="material-symbols-outlined">event_available</span></div>
+                        <div class="surec-icerik">
+                            <span class="surec-no">Adım 03</span>
+                            <h3>Randevu Alın</h3>
+                            <p>Hizmeti, kliniği ve hekimi seçin; hekimin müsait olduğu saatlerden size uygun olanı belirleyin.</p>
+                            <span class="surec-etiket"><span class="material-symbols-outlined">check_circle</span>Uygun Saatler</span>
+                        </div>
+                    </div>
+
+                    <div class="surec-adim" data-adim>
+                        <div class="surec-nokta"><span class="material-symbols-outlined">verified</span></div>
+                        <div class="surec-icerik">
+                            <span class="surec-no">Adım 04</span>
+                            <h3>Onay ve Takip</h3>
+                            <p>Randevunuz hekim onayıyla kesinleşsin; randevu durumunu, muayene notlarını ve aşı takvimini hesabınızdan izleyin.</p>
+                            <span class="surec-etiket"><span class="material-symbols-outlined">check_circle</span>Hekim Onayı</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

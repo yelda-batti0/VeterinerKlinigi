@@ -1,0 +1,256 @@
+﻿@model List<ResultUzmanlikAlaniDto>
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var hekimAdlari = ViewBag.HekimAdlari as Dictionary<int, List<string>> ?? new Dictionary<int, List<string>>();
+
+    int hekimliAlan = Model.Count(x => x.VeterinerSayisi > 0);
+    int hekimsizAlan = Model.Count - hekimliAlan;
+    var enYaygin = Model.Where(x => x.VeterinerSayisi > 0).OrderByDescending(x => x.VeterinerSayisi).FirstOrDefault();
+}
+
+@functions {
+    string Ikon(string ad)
+    {
+        var a = (ad ?? "").ToLower();
+        if (a.Contains("cerrahi")) return "bi-bandaid";
+        if (a.Contains("derma")) return "bi-droplet-half";
+        if (a.Contains("kardiyo")) return "bi-heart-pulse";
+        if (a.Contains("ortopedi")) return "bi-person-walking";
+        if (a.Contains("göz")) return "bi-eye";
+        if (a.Contains("diş")) return "bi-emoji-smile";
+        if (a.Contains("radyo")) return "bi-radioactive";
+        if (a.Contains("acil")) return "bi-lightning-charge";
+        if (a.Contains("beslenme") || a.Contains("diyet")) return "bi-egg-fried";
+        if (a.Contains("egzotik") || a.Contains("kuş")) return "bi-feather";
+        if (a.Contains("dahiliye")) return "bi-capsule";
+        if (a.Contains("küçük hayvan")) return "bi-heart";
+        return "bi-award";
+    }
+
+    string BasHarf(string adSoyad)
+    {
+        var parcalar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parcalar.Take(2).Select(p => p[0])).ToUpper();
+    }
+}
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-award"></i> Klinik Yönetimi</span>
+        <h1 class="ap-title">Uzmanlık Alanları</h1>
+        <p class="ap-desc">Hekimlere atanabilecek uzmanlık alanlarını yönetin.</p>
+    </div>
+    <a asp-action="CreateUzmanlikAlani" class="ap-btn ap-btn-primary">
+        <i class="bi bi-plus-lg"></i> Yeni Uzmanlık
+    </a>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-award"></i></div>
+            <div>
+                <span class="ap-stat-label">Toplam Uzmanlık</span>
+                <span class="ap-stat-value">@Model.Count</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon green"><i class="bi bi-person-check"></i></div>
+            <div>
+                <span class="ap-stat-label">Hekimi Olan</span>
+                <span class="ap-stat-value">@hekimliAlan</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon blue"><i class="bi bi-person-dash"></i></div>
+            <div>
+                <span class="ap-stat-label">Hekimi Olmayan</span>
+                <span class="ap-stat-value">@hekimsizAlan</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon purple"><i class="bi bi-trophy"></i></div>
+            <div style="min-width:0">
+                <span class="ap-stat-label">En Yaygın</span>
+                <span class="ap-stat-value d-block text-truncate" style="font-size:1.05rem">
+                    @(enYaygin != null ? $"{enYaygin.Ad} ({enYaygin.VeterinerSayisi})" : "—")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı ekleme -->
+<div class="ap-quick">
+    <div class="ap-quick-title">
+        <i class="bi bi-lightning-charge"></i>
+        <div>
+            Hızlı Ekle
+            <small>Adı yazıp Enter'a basın</small>
+        </div>
+    </div>
+    <form asp-action="CreateUzmanlikAlani" method="post">
+        <div class="ap-field">
+            <i class="bi bi-award"></i>
+            <input type="text" name="Ad" class="ap-input" placeholder="Örn. Nöroloji" maxlength="100" required autocomplete="off" />
+        </div>
+        <button type="submit" class="ap-btn ap-btn-primary"><i class="bi bi-plus-lg"></i> Ekle</button>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-award"></i></div>
+        <h3>Henüz uzmanlık alanı eklenmedi</h3>
+        <p>Cerrahi, Dermatoloji, Kardiyoloji gibi alanları ekleyip hekimlere atayabilirsiniz.</p>
+        <a asp-action="CreateUzmanlikAlani" class="ap-btn ap-btn-primary"><i class="bi bi-plus-lg"></i> İlk Uzmanlığı Ekle</a>
+    </div>
+}
+else
+{
+    <!-- Araç çubuğu -->
+    <div class="ap-toolbar">
+        <div class="ap-search">
+            <i class="bi bi-search"></i>
+            <input id="uzmanlikAra" type="text" placeholder="Uzmanlık veya hekim adı ara..." autocomplete="off" />
+        </div>
+
+        <div class="ap-seg">
+            <button type="button" class="active" data-filtre="hepsi">Tümü</button>
+            <button type="button" data-filtre="var">Hekimi olan</button>
+            <button type="button" data-filtre="yok">Hekimi olmayan</button>
+        </div>
+
+        <select id="uzmanlikSirala" class="ap-select">
+            <option value="ad">Ada göre (A → Z)</option>
+            <option value="hekim">En çok hekim</option>
+        </select>
+
+        <span class="ap-count"><b id="sonucSayac">@Model.Count</b> uzmanlık</span>
+    </div>
+
+    <!-- Kartlar -->
+    <div class="row g-3" id="uzmanlikGrid">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var u = Model[i];
+            var hekimler = hekimAdlari.TryGetValue(u.UzmanlikAlaniId, out var liste) ? liste : new List<string>();
+
+            <div class="col-sm-6 col-lg-4 col-xxl-3 uz-item"
+                 data-ara="@((u.Ad + " " + string.Join(" ", hekimler)).ToLower())"
+                 data-durum="@(u.VeterinerSayisi > 0 ? "var" : "yok")"
+                 data-ad="@u.Ad"
+                 data-hekim="@u.VeterinerSayisi">
+
+                <div class="ap-card ap-uz-card">
+                    <div class="ap-uz-head">
+                        <div class="ap-uz-icon t@(i % 4)"><i class="bi @Ikon(u.Ad)"></i></div>
+                        <div style="min-width:0">
+                            <h3 class="ap-card-title mb-0">@u.Ad</h3>
+                            <span class="ap-uz-count">@u.VeterinerSayisi hekim</span>
+                        </div>
+                    </div>
+
+                    <div class="ap-avatar-stack">
+                        @if (hekimler.Any())
+                        {
+                            foreach (var h in hekimler.Take(5))
+                            {
+                                <span title="Vet. Hek. @h">@BasHarf(h)</span>
+                            }
+                            if (hekimler.Count > 5)
+                            {
+                                <span class="fazla" title="@string.Join(", ", hekimler.Skip(5))">+@(hekimler.Count - 5)</span>
+                            }
+                        }
+                        else
+                        {
+                            <em class="ap-stack-empty">Henüz bu alanda hekim yok</em>
+                        }
+                    </div>
+
+                    <div class="ap-card-actions mt-auto">
+                        <a asp-action="UpdateUzmanlikAlani" asp-route-id="@u.UzmanlikAlaniId" class="ap-btn ap-btn-light flex-fill">
+                            <i class="bi bi-pencil-square"></i> Düzenle
+                        </a>
+                        <a asp-action="DeleteUzmanlikAlani" asp-route-id="@u.UzmanlikAlaniId" class="ap-btn ap-btn-danger-soft" title="Sil">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="sonucYok" class="ap-empty d-none">
+        <div class="ap-empty-icon"><i class="bi bi-search"></i></div>
+        <h3>Sonuç bulunamadı</h3>
+        <p>Aramanıza veya filtrenize uyan uzmanlık alanı yok.</p>
+        <button type="button" id="filtreTemizle" class="ap-btn ap-btn-light">
+            <i class="bi bi-arrow-counterclockwise"></i> Filtreleri Temizle
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $grid = $('#uzmanlikGrid');
+            var aktifFiltre = 'hepsi';
+
+            function uygula() {
+                var q = ($('#uzmanlikAra').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var gorunen = 0;
+
+                $grid.find('.uz-item').each(function () {
+                    var $i = $(this);
+                    var goster = (!q || String($i.data('ara')).indexOf(q) > -1)
+                        && (aktifFiltre === 'hepsi' || $i.data('durum') === aktifFiltre);
+                    $i.toggleClass('d-none', !goster);
+                    if (goster) gorunen++;
+                });
+
+                $('#sonucSayac').text(gorunen);
+                $('#sonucYok').toggleClass('d-none', gorunen > 0);
+            }
+
+            $('#uzmanlikAra').on('input', uygula);
+
+            $('[data-filtre]').on('click', function () {
+                $('[data-filtre]').removeClass('active');
+                $(this).addClass('active');
+                aktifFiltre = $(this).data('filtre');
+                uygula();
+            });
+
+            $('#uzmanlikSirala').on('change', function () {
+                var secim = this.value;
+                var items = $grid.find('.uz-item').get();
+                items.sort(function (a, b) {
+                    var $a = $(a), $b = $(b);
+                    if (secim === 'hekim') {
+                        var fark = $b.data('hekim') - $a.data('hekim');
+                        if (fark !== 0) return fark;
+                    }
+                    return String($a.data('ad')).localeCompare(String($b.data('ad')), 'tr');
+                });
+                $grid.append(items);
+            });
+
+            $('#filtreTemizle').on('click', function () {
+                $('#uzmanlikAra').val('');
+                $('[data-filtre="hepsi"]').trigger('click');
+            });
+        });
+    </script>
+}

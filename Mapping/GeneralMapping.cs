@@ -38,11 +38,13 @@ namespace VeterinerKlinigi.Mapping
                 .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Klinik!.Ad))
                 .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
 
-            // ---------- UZMANLIK ALANI ----------
+            /// ---------- Uzmanlık Alanı ----------
             CreateMap<UzmanlikAlani, ResultUzmanlikAlaniDto>()
                 .ForMember(dest => dest.VeterinerSayisi, opt => opt.MapFrom(src => src.Veterinerler.Count));
+
             CreateMap<UzmanlikAlani, CreateUzmanlikAlaniDto>().ReverseMap();
             CreateMap<UzmanlikAlani, UpdateUzmanlikAlaniDto>().ReverseMap();
+
             CreateMap<UzmanlikAlani, DeleteUzmanlikAlaniDto>()
                 .ForMember(dest => dest.VeterinerSayisi, opt => opt.MapFrom(src => src.Veterinerler.Count));
 

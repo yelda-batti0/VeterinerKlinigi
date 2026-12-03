@@ -1,0 +1,101 @@
+﻿@model CreateUzmanlikAlaniDto
+@{
+    ViewData["Title"] = "Yeni Uzmanlık";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var oneriler = new[] { "Nöroloji", "Onkoloji", "Üroloji", "Anesteziyoloji", "Fizik Tedavi", "Kuş Hastalıkları", "Davranış Bilimi", "Endokrinoloji" };
+}
+
+<a asp-action="UzmanlikAlaniList" class="ap-back"><i class="bi bi-arrow-left"></i> Uzmanlık alanlarına dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-plus-circle"></i> Yeni Kayıt</span>
+        <h1 class="ap-title">Yeni Uzmanlık Alanı</h1>
+        <p class="ap-desc">Eklediğiniz alan, hekim ekleme ve düzenleme ekranlarında seçilebilir olur.</p>
+    </div>
+</div>
+
+<form asp-action="CreateUzmanlikAlani" method="post">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div asp-validation-summary="ModelOnly" class="ap-summary"></div>
+
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">1</span>
+                    <div>
+                        <h2>Uzmanlık Bilgisi</h2>
+                        <p>Alanın adı</p>
+                    </div>
+                </div>
+
+                <label asp-for="Ad" class="ap-label">Uzmanlık Adı <span class="zorunlu">*</span></label>
+                <div class="ap-field">
+                    <i class="bi bi-award"></i>
+                    <input asp-for="Ad" class="ap-input" placeholder="Örn. Kardiyoloji" autocomplete="off" autofocus />
+                </div>
+                <span asp-validation-for="Ad" class="ap-error"></span>
+
+                <div class="ap-label mt-4">Öneriler</div>
+                <div class="ap-chips mb-0">
+                    @foreach (var o in oneriler)
+                    {
+                        <button type="button" class="ap-chip" data-oneri="@o">@o</button>
+                    }
+                </div>
+            </div>
+
+            <div class="ap-form-actions">
+                <a asp-action="UzmanlikAlaniList" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-primary">
+                    <i class="bi bi-check2-circle"></i> Kaydet
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ap-preview">
+                <div class="ap-preview-label"><i class="bi bi-eye"></i> Canlı Önizleme</div>
+                <div class="ap-card ap-uz-card">
+                    <div class="ap-uz-head mb-2">
+                        <div class="ap-uz-icon t0"><i class="bi bi-award"></i></div>
+                        <div style="min-width:0">
+                            <h3 class="ap-card-title mb-0" id="onizAd">Uzmanlık adı</h3>
+                            <span class="ap-uz-count">0 hekim</span>
+                        </div>
+                    </div>
+                    <em class="ap-stack-empty">Henüz bu alanda hekim yok</em>
+                </div>
+
+                <div class="ap-tip">
+                    <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                    <ul>
+                        <li>Aynı isimde iki uzmanlık alanı olamaz.</li>
+                        <li>Hekimlere atamayı <b>Veterinerler</b> sayfasından yapabilirsiniz.</li>
+                        <li>Uzmanlıklar sitedeki hekim kartlarında etiket olarak görünür.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $ad = $('#Ad');
+
+            function guncelle() {
+                $('#onizAd').text($.trim($ad.val()) || 'Uzmanlık adı');
+            }
+
+            $('[data-oneri]').on('click', function () {
+                $ad.val($(this).data('oneri')).trigger('input').focus();
+            });
+
+            $ad.on('input', guncelle);
+            guncelle();
+        });
+    </script>
+}

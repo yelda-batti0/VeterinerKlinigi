@@ -1,0 +1,192 @@
+﻿@model List<ResultRandevuDto>
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var hekim = (Veteriner)ViewBag.Hekim;
+    var bekleyenler = (List<ResultRandevuDto>)ViewBag.Bekleyenler;
+    int bekleyenSayi = (int)ViewBag.BekleyenSayi;
+    int haftaOnayli = (int)ViewBag.HaftaOnayli;
+    int ayTamamlanan = (int)ViewBag.AyTamamlanan;
+
+    var simdi = DateTime.Now;
+    var selam = simdi.Hour < 12 ? "Günaydın" : simdi.Hour < 18 ? "İyi günler" : "İyi akşamlar";
+    var donus = Url.Action("Index", "VeterinerPanel");
+
+    var gunler = new (DayOfWeek Gun, string Ad)[]
+    {
+        (DayOfWeek.Monday, "Pazartesi"), (DayOfWeek.Tuesday, "Salı"), (DayOfWeek.Wednesday, "Çarşamba"),
+        (DayOfWeek.Thursday, "Perşembe"), (DayOfWeek.Friday, "Cuma"), (DayOfWeek.Saturday, "Cumartesi"), (DayOfWeek.Sunday, "Pazar")
+    };
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Hekim Paneli</span>
+        </nav>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <span class="eyebrow">Hekim Paneli</span>
+                <h1>@selam, Vet. Hek. @hekim.Ad @hekim.Soyad</h1>
+                <p>@hekim.Klinik?.Ad · @DateTime.Today.ToString("dd MMMM yyyy, dddd")</p>
+            </div>
+            <a asp-action="RandevuList" class="btn-vk btn-vk-primary btn-vk-lg">
+                <span class="material-symbols-outlined">event_note</span>
+                <span>Tüm Randevularım</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <!-- Özet -->
+        <div class="vp-istatlar">
+            <div class="asi-ozet-kutu">
+                <div class="ikon teal"><span class="material-symbols-outlined">today</span></div>
+                <div><strong>@Model.Count</strong><span class="etiket">Bugünkü randevu</span></div>
+            </div>
+            <a asp-action="RandevuList" asp-route-durum="Bekliyor" asp-route-siralama="eski" class="text-decoration-none text-reset">
+                <div class="asi-ozet-kutu">
+                    <div class="ikon amber"><span class="material-symbols-outlined">hourglass_top</span></div>
+                    <div><strong>@bekleyenSayi</strong><span class="etiket">Onay bekleyen</span></div>
+                </div>
+            </a>
+            <div class="asi-ozet-kutu">
+                <div class="ikon blue"><span class="material-symbols-outlined">event_upcoming</span></div>
+                <div><strong>@haftaOnayli</strong><span class="etiket">Önümüzdeki 7 gün (onaylı)</span></div>
+            </div>
+            <div class="asi-ozet-kutu">
+                <div class="ikon teal"><span class="material-symbols-outlined">task_alt</span></div>
+                <div><strong>@ayTamamlanan</strong><span class="etiket">Bu ay tamamlanan</span></div>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-start">
+            <!-- Bugünün programı -->
+            <div class="col-lg-7">
+                <div class="asi-kart">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">schedule</span> Bugünün Programı</h2>
+                    </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="doz-bos">
+                            <span class="material-symbols-outlined">event_available</span>
+                            Bugün için planlanmış randevunuz yok.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="vp-program">
+                            @foreach (var r in Model)
+                            {
+                                bool devamEdiyor = r.BaslangicZamani <= simdi && r.BitisZamani > simdi;
+
+                                <div class="vp-olay">
+                                    <div class="vp-saat">@r.BaslangicZamani.ToString("HH:mm")<small>@r.SureDakika dk</small></div>
+                                    <a asp-action="RandevuDetail" asp-route-id="@r.RandevuId" class="vp-olay-kart @RandevuBilgi.Sinif(r.Durum) @(devamEdiyor ? "simdi" : "")">
+                                        <div class="bilgi">
+                                            <strong>@r.HizmetAd · @r.EvcilHayvanAd</strong>
+                                            <span>@r.EvcilHayvanTur · @r.SahipAdSoyad · @r.BaslangicZamani.ToString("HH:mm")–@r.BitisZamani.ToString("HH:mm")</span>
+                                        </div>
+                                        @if (devamEdiyor)
+                                        {
+                                            <span class="vp-simdi-etiket"><span class="material-symbols-outlined" style="font-size:14px">radio_button_checked</span>Şimdi</span>
+                                        }
+                                        <span class="rdv-durum @RandevuBilgi.Sinif(r.Durum)">
+                                            <span class="material-symbols-outlined">@RandevuBilgi.Ikon(r.Durum)</span>@RandevuBilgi.Metin(r.Durum)
+                                        </span>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <!-- Onay bekleyenler -->
+                <div class="asi-kart">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">hourglass_top</span> Onay Bekleyenler</h2>
+                        @if (bekleyenSayi > 0)
+                        {
+                            <a asp-action="RandevuList" asp-route-durum="Bekliyor" asp-route-siralama="eski" class="rdv-detay-link">Tümü (@bekleyenSayi) <span class="material-symbols-outlined">chevron_right</span></a>
+                        }
+                    </div>
+
+                    @if (!bekleyenler.Any())
+                    {
+                        <div class="doz-bos">
+                            <span class="material-symbols-outlined">verified</span>
+                            Onay bekleyen randevunuz yok.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="doz-liste">
+                            @foreach (var r in bekleyenler)
+                            {
+                                <div class="doz">
+                                    <div class="doz-gun">
+                                        <strong>@r.BaslangicZamani.Day</strong>
+                                        <span>@r.BaslangicZamani.ToString("MMM")</span>
+                                    </div>
+                                    <div class="doz-bilgi flex-grow-1" style="min-width:0">
+                                        <strong>@r.BaslangicZamani.ToString("HH:mm") · @r.HizmetAd</strong>
+                                        <span>@r.EvcilHayvanAd (@r.SahipAdSoyad)</span>
+                                    </div>
+                                    <div class="vp-aksiyonlar">
+                                        <form asp-action="Onayla" asp-route-id="@r.RandevuId" method="post">
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            <button type="submit" class="vp-mini-btn onay" title="Onayla"><span class="material-symbols-outlined">check</span></button>
+                                        </form>
+                                        <form asp-action="Reddet" asp-route-id="@r.RandevuId" method="post" onsubmit="return confirm('Bu randevu reddedilsin mi?');">
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            <button type="submit" class="vp-mini-btn red" title="Reddet"><span class="material-symbols-outlined">close</span></button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Çalışma saatlerim -->
+                <div class="asi-kart mt-4">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">calendar_month</span> Çalışma Saatlerim</h2>
+                    </div>
+                    <div class="vp-gunler">
+                        @foreach (var g in gunler)
+                        {
+                            var araliklar = hekim.Musaitlikler.Where(m => m.Gun == g.Gun).OrderBy(m => m.BaslangicSaati).ToList();
+                            bool bugunMu = DateTime.Today.DayOfWeek == g.Gun;
+
+                            <div class="vp-gun @(araliklar.Any() ? "" : "bos") @(bugunMu ? "bugun" : "")">
+                                <span>@g.Ad @(bugunMu ? "(bugün)" : "")</span>
+                                <b>
+                                    @if (araliklar.Any())
+                                    {
+                                        @string.Join(", ", araliklar.Select(m => m.BaslangicSaati.ToString(@"hh\:mm") + "–" + m.BitisSaati.ToString(@"hh\:mm")))
+                                    }
+                                    else
+                                    {
+                                        <text>Çalışmıyor</text>
+                                    }
+                                </b>
+                            </div>
+                        }
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Çalışma saatleriniz klinik yönetimi tarafından düzenlenir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

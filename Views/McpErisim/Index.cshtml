@@ -1,0 +1,152 @@
+﻿@{
+    ViewData["Title"] = "Yapay Zekâ Erişimi";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    bool tokenVar = (bool)ViewBag.TokenVar;
+    var olusturma = ViewBag.Olusturma as DateTime?;
+    var yeniToken = ViewBag.YeniToken as string;
+    var adres = (string)ViewBag.McpAdres;
+    var gosterilecek = yeniToken ?? "vk_BURAYA_TOKENINIZ";
+
+    var vscodeJson =
+"{\n  \"servers\": {\n    \"veteriner-klinigi\": {\n      \"type\": \"http\",\n      \"url\": \"" + adres + "\",\n      \"headers\": {\n        \"Authorization\": \"Bearer " + gosterilecek + "\"\n      }\n    }\n  }\n}";
+
+    var araclar = new (string Ad, string Ikon, string Aciklama, bool Yazar)[]
+    {
+        ("hayvanlarim", "pets", "Kayıtlı evcil hayvanlarınızı listeler.", false),
+        ("hekim_ara", "stethoscope", "Klinik veya hizmete göre hekim ve hizmet arar.", false),
+        ("uygun_saatler", "schedule", "Seçilen gün için boş randevu saatlerini getirir.", false),
+        ("asi_takvimi", "vaccines", "Aşı geçmişi ile yaklaşan ve gecikmiş dozlar.", false),
+        ("randevularim", "event_note", "Yaklaşan veya geçmiş randevularınız.", false),
+        ("randevu_olustur", "add_circle", "Hayvanınız için yeni randevu oluşturur.", true)
+    };
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Yapay Zekâ Erişimi</span>
+        </nav>
+        <span class="eyebrow">MCP</span>
+        <h1>Yapay Zekâ Asistanı Erişimi</h1>
+        <p>Claude, VS Code Copilot gibi MCP destekli asistanlara hesabınızı bağlayın; aşı takviminizi sorun, boş saatleri öğrenin ve randevu oluşturun.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <div class="asi-kart">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">key</span> Erişim Anahtarı</h2>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(yeniToken))
+                    {
+                        <div class="dt-mesaj bekliyor">
+                            <span class="material-symbols-outlined">warning</span>
+                            <div>Bu anahtar <b>yalnızca şimdi</b> gösteriliyor. Kopyalayıp güvenli bir yere kaydedin; sayfadan ayrıldıktan sonra tekrar görüntülenemez.</div>
+                        </div>
+                        <div class="mcp-token">
+                            <code id="mcpToken">@yeniToken</code>
+                            <button type="button" class="btn-vk btn-vk-primary" data-kopyala="#mcpToken">
+                                <span class="material-symbols-outlined">content_copy</span> Kopyala
+                            </button>
+                        </div>
+                    }
+                    else if (tokenVar)
+                    {
+                        <div class="dt-mesaj onaylandi">
+                            <span class="material-symbols-outlined">verified_user</span>
+                            <div>Aktif bir erişim anahtarınız var (oluşturulma: @olusturma?.ToString("dd MMMM yyyy HH:mm")). Güvenlik için anahtarın kendisi saklanmaz; kaybettiyseniz yenisini oluşturun.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="doz-bos">
+                            <span class="material-symbols-outlined">key_off</span>
+                            Henüz bir erişim anahtarınız yok.
+                        </div>
+                    }
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <form asp-action="TokenOlustur" method="post"
+                              onsubmit="return @(tokenVar ? "confirm('Mevcut anahtar geçersiz olacak. Devam edilsin mi?')" : "true");">
+                            <button type="submit" class="btn-vk btn-vk-primary">
+                                <span class="material-symbols-outlined">@(tokenVar ? "autorenew" : "add")</span>
+                                @(tokenVar ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")
+                            </button>
+                        </form>
+                        @if (tokenVar)
+                        {
+                            <form asp-action="TokenIptal" method="post" onsubmit="return confirm('Anahtar iptal edilsin mi? Bağlı asistanlar erişimini kaybeder.');">
+                                <button type="submit" class="btn-vk btn-vk-danger-ghost">
+                                    <span class="material-symbols-outlined">block</span> Anahtarı İptal Et
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="asi-kart mt-4">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">link</span> Bağlantı Bilgileri</h2>
+                    </div>
+                    <label class="uy-label">MCP adresi</label>
+                    <div class="mcp-token mb-3"><code id="mcpAdres">@adres</code>
+                        <button type="button" class="btn-vk btn-vk-tonal" data-kopyala="#mcpAdres"><span class="material-symbols-outlined">content_copy</span></button>
+                    </div>
+
+                    <label class="uy-label">VS Code (.vscode/mcp.json)</label>
+                    <pre class="mcp-kod" id="vscodeJson">@vscodeJson</pre>
+                    <button type="button" class="btn-vk btn-vk-tonal mt-2" data-kopyala="#vscodeJson">
+                        <span class="material-symbols-outlined">content_copy</span> JSON'u Kopyala
+                    </button>
+                    <p class="small text-muted mt-3 mb-0">
+                        İsteklerde <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığı gönderilmelidir. Asistan yalnızca sizin hayvanlarınıza ve randevularınıza erişebilir.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="asi-kart">
+                    <div class="asi-kart-baslik">
+                        <h2><span class="material-symbols-outlined">construction</span> Asistanın Araçları</h2>
+                    </div>
+                    <div class="vp-gunler">
+                        @foreach (var a in araclar)
+                        {
+                            <div class="mcp-arac">
+                                <span class="material-symbols-outlined">@a.Ikon</span>
+                                <div>
+                                    <b>@a.Ad</b> @if (a.Yazar) { <span class="mcp-yazar">veri yazar</span> }
+                                    <small>@a.Aciklama</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Örnek: <i>"Pamuk'un aşıları ne durumda? Gecikmiş varsa önümüzdeki hafta uygun bir saate aşı randevusu al."</i></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('[data-kopyala]').on('click', function () {
+                var btn = $(this), metin = $(btn.data('kopyala')).text();
+                navigator.clipboard.writeText(metin).then(function () {
+                    var eski = btn.html();
+                    btn.html('<span class="material-symbols-outlined">check</span> Kopyalandı');
+                    setTimeout(function () { btn.html(eski); }, 1500);
+                });
+            });
+        });
+    </script>
+}

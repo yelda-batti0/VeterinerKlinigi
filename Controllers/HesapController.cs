@@ -119,7 +119,6 @@ namespace VeterinerKlinigi.Controllers
         }
 
         // Giriş yapan kişiyi rolüne göre ilgili sayfaya gönderir
-        // Giriş yapan kişiyi rolüne göre ilgili sayfaya gönderir
         private async Task<IActionResult> RoleGoreYonlendir(AppUser kullanici)
         {
             if (await _userManager.IsInRoleAsync(kullanici, Roller.Admin))
@@ -127,10 +126,12 @@ namespace VeterinerKlinigi.Controllers
 
             TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}!";
 
+            if (await _userManager.IsInRoleAsync(kullanici, Roller.Veteriner))
+                return RedirectToAction("Index", "VeterinerPanel");
+
             if (await _userManager.IsInRoleAsync(kullanici, Roller.Uye))
                 return RedirectToAction("EvcilHayvanList", "EvcilHayvan");
 
-            // Veteriner paneli ilerleyen adımda eklenecek
             return RedirectToAction("Index", "Default");
         }
     }

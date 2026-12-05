@@ -1,0 +1,121 @@
+﻿@model List<ResultRandevuDto>
+@{
+    ViewData["Title"] = "Randevularım";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var f = (RandevuFiltreDto)ViewBag.Filtre;
+    var durumSayilari = (Dictionary<RandevuDurum, int>)ViewBag.DurumSayilari;
+    int toplam = (int)ViewBag.Toplam;
+    int sayfa = (int)ViewBag.Sayfa;
+    int sayfaSayisi = (int)ViewBag.SayfaSayisi;
+
+    string Adres(RandevuDurum? durum, int sayfaNo) => Url.Action("RandevuList", new
+    {
+        durum,
+        baslangic = f.Baslangic?.ToString("yyyy-MM-dd"),
+        bitis = f.Bitis?.ToString("yyyy-MM-dd"),
+        arama = f.Arama,
+        siralama = f.Siralama,
+        sayfa = sayfaNo
+    })!;
+
+    var sekmeler = new (RandevuDurum? Durum, string Ad)[]
+    {
+        (null, "Tümü"),
+        (RandevuDurum.Bekliyor, "Onay Bekleyen"),
+        (RandevuDurum.Onaylandi, "Onaylı"),
+        (RandevuDurum.Tamamlandi, "Tamamlanan"),
+        (RandevuDurum.Reddedildi, "Reddedilen"),
+        (RandevuDurum.IptalEdildi, "İptal")
+    };
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="VeterinerPanel" asp-action="Index">Hekim Paneli</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Randevularım</span>
+        </nav>
+        <span class="eyebrow">Hekim Paneli</span>
+        <h1>Randevularım</h1>
+        <p>Size ait randevuları onaylayın, reddedin ve muayene notlarını girin.</p>
+
+        <form method="get" asp-action="RandevuList" class="list-toolbar">
+            @if (f.Durum.HasValue)
+            {
+                <input type="hidden" name="durum" value="@f.Durum" />
+            }
+            <div class="list-search">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" name="arama" value="@f.Arama" placeholder="Hayvan, sahip veya hizmet ara..." />
+            </div>
+            <input type="date" name="baslangic" value="@f.Baslangic?.ToString("yyyy-MM-dd")" class="list-select" title="Başlangıç" />
+            <input type="date" name="bitis" value="@f.Bitis?.ToString("yyyy-MM-dd")" class="list-select" title="Bitiş" />
+            <select name="siralama" class="list-select">
+                <option value="yeni" selected="@(f.Siralama != "eski")">En yeni</option>
+                <option value="eski" selected="@(f.Siralama == "eski")">En eski</option>
+            </select>
+            <button type="submit" class="btn-vk btn-vk-primary"><span class="material-symbols-outlined">filter_alt</span> Filtrele</button>
+            <a asp-action="RandevuList" class="btn-vk btn-vk-ghost">Temizle</a>
+        </form>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <div class="vp-sekmeler">
+            @foreach (var s in sekmeler)
+            {
+                int sayi = s.Durum.HasValue ? (durumSayilari.TryGetValue(s.Durum.Value, out var n) ? n : 0) : durumSayilari.Values.Sum();
+                <a href="@Adres(s.Durum, 1)" class="vp-sekme @(f.Durum == s.Durum ? "active" : "")">@s.Ad<b>@sayi</b></a>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="uy-bos">
+                <div class="uy-bos-ikon"><span class="material-symbols-outlined">event_busy</span></div>
+                <h3>Randevu bulunamadı</h3>
+                <p>Seçtiğiniz filtrelere uyan randevu yok.</p>
+                <a asp-action="RandevuList" class="btn-vk btn-vk-tonal">Filtreleri Temizle</a>
+            </div>
+        }
+        else
+        {
+            <div class="rdv-liste">
+                @foreach (var r in Model)
+                {
+                    <partial name="_VetRandevuKarti" model="r" />
+                }
+            </div>
+
+            @if (sayfaSayisi > 1)
+            {
+                <div class="vp-sayfalar">
+                    @if (sayfa > 1)
+                    {
+                        <a href="@Adres(f.Durum, sayfa - 1)"><span class="material-symbols-outlined">chevron_left</span></a>
+                    }
+                    @for (int i = Math.Max(1, sayfa - 2); i <= Math.Min(sayfaSayisi, sayfa + 2); i++)
+                    {
+                        if (i == sayfa)
+                        {
+                            <span class="aktif">@i</span>
+                        }
+                        else
+                        {
+                            <a href="@Adres(f.Durum, i)">@i</a>
+                        }
+                    }
+                    @if (sayfa < sayfaSayisi)
+                    {
+                        <a href="@Adres(f.Durum, sayfa + 1)"><span class="material-symbols-outlined">chevron_right</span></a>
+                    }
+                </div>
+            }
+            <p class="text-center small text-muted mt-3">Toplam @toplam randevu</p>
+        }
+    </div>
+</section>

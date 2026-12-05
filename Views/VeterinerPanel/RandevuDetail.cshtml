@@ -1,0 +1,254 @@
+﻿@model ResultRandevuDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var hayvan = ViewBag.Hayvan as EvcilHayvan;
+    var gecmis = ViewBag.GecmisMuayeneler as List<Randevu> ?? new List<Randevu>();
+    var bugun = DateTime.Today;
+
+    bool onaylanabilir = Model.Durum == RandevuDurum.Bekliyor && Model.BaslangicZamani > DateTime.Now;
+    bool reddedilebilir = RandevuBilgi.DegistirilebilirMi(Model.Durum, Model.BaslangicZamani);
+    bool tamamlanabilir = Model.Durum == RandevuDurum.Onaylandi && Model.BaslangicZamani.Date <= bugun;
+    bool notDuzenlenebilir = Model.Durum == RandevuDurum.Tamamlandi;
+    var sinif = RandevuBilgi.Sinif(Model.Durum);
+
+    var asilar = hayvan?.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi).Take(6).ToList() ?? new List<AsiKaydi>();
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="VeterinerPanel" asp-action="Index">Hekim Paneli</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-controller="VeterinerPanel" asp-action="RandevuList">Randevularım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Randevu #@Model.RandevuId</span>
+        </nav>
+        <span class="eyebrow">Randevu Detayı</span>
+        <h1>@Model.HizmetAd · @Model.EvcilHayvanAd</h1>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="dt-kart">
+                    <div class="dt-ust">
+                        <div class="rdv-tarih">
+                            <strong>@Model.BaslangicZamani.Day</strong>
+                            <span>@Model.BaslangicZamani.ToString("MMM yyyy")</span>
+                            <small>@Model.BaslangicZamani.ToString("HH:mm")</small>
+                        </div>
+                        <div>
+                            <h2>@Model.BaslangicZamani.ToString("dddd") · @Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm")</h2>
+                            <span class="rdv-durum @sinif"><span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>@RandevuBilgi.Metin(Model.Durum)</span>
+                        </div>
+                    </div>
+
+                    <div class="dt-govde">
+                        <div class="dt-grid">
+                            <div class="dt-oge">
+                                <div class="ikon">
+                                    <span class="pet-foto-ic">
+                                        @if (!string.IsNullOrEmpty(Model.EvcilHayvanFotografUrl))
+                                        {
+                                            <img src="@Model.EvcilHayvanFotografUrl" alt="@Model.EvcilHayvanAd" />
+                                        }
+                                        else
+                                        {
+                                            <span class="material-symbols-outlined">@HayvanBilgi.Ikon(Model.EvcilHayvanTur)</span>
+                                        }
+                                    </span>
+                                </div>
+                                <div>
+                                    <small>Hasta</small>
+                                    <strong>@Model.EvcilHayvanAd</strong>
+                                    <span class="alt">
+                                        @Model.EvcilHayvanTur@(string.IsNullOrWhiteSpace(hayvan?.Irk) ? "" : " · " + hayvan!.Irk)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">monitor_weight</span></div>
+                                <div>
+                                    <small>Yaş / Kilo</small>
+                                    <strong>@(hayvan != null ? HayvanBilgi.Yas(hayvan.DogumTarihi) : "—")</strong>
+                                    <span class="alt">@(hayvan != null ? hayvan.Kilo.ToString("0.##") + " kg" : "")</span>
+                                </div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">person</span></div>
+                                <div>
+                                    <small>Sahibi</small>
+                                    <strong>@Model.SahipAdSoyad</strong>
+                                    <span class="alt">@(Model.SahipTelefon ?? "")</span>
+                                    <span class="alt">@(Model.SahipEmail ?? "")</span>
+                                </div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">medical_services</span></div>
+                                <div>
+                                    <small>Hizmet</small>
+                                    <strong>@Model.HizmetAd</strong>
+                                    <span class="alt">@Model.SureDakika dk · @RandevuBilgi.Ucret(Model.Ucret) ₺</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                        {
+                            <div class="not-kutu">
+                                <h3><span class="material-symbols-outlined">clinical_notes</span> Muayene Notunuz</h3>
+                                <p>@Model.MuayeneNotu</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Hayvanın geçmişi -->
+                <div class="row g-4 mt-1">
+                    <div class="col-md-6">
+                        <div class="asi-kart h-100">
+                            <div class="asi-kart-baslik">
+                                <h2><span class="material-symbols-outlined">history</span> Önceki Muayeneler</h2>
+                            </div>
+                            @if (!gecmis.Any())
+                            {
+                                <div class="doz-bos"><span class="material-symbols-outlined">description</span>Önceki muayene kaydı yok.</div>
+                            }
+                            else
+                            {
+                                <div class="vp-gecmis">
+                                    @foreach (var g in gecmis)
+                                    {
+                                        <div class="vp-gecmis-oge">
+                                            <strong>@g.Hizmet?.Ad</strong>
+                                            <small>@g.BaslangicZamani.ToString("dd MMMM yyyy") · Vet. Hek. @g.Veteriner?.Ad @g.Veteriner?.Soyad</small>
+                                            <p>@(string.IsNullOrWhiteSpace(g.MuayeneNotu) ? "Not girilmemiş." : g.MuayeneNotu)</p>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="asi-kart h-100">
+                            <div class="asi-kart-baslik">
+                                <h2><span class="material-symbols-outlined">vaccines</span> Aşı Geçmişi</h2>
+                            </div>
+                            @if (!asilar.Any())
+                            {
+                                <div class="doz-bos"><span class="material-symbols-outlined">vaccines</span>Aşı kaydı yok.</div>
+                            }
+                            else
+                            {
+                                <div class="doz-liste">
+                                    @foreach (var a in asilar)
+                                    {
+                                        bool gecikti = a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date < bugun;
+                                        <div class="doz @(gecikti ? "gecikti" : "")">
+                                            <div class="doz-gun">
+                                                <strong>@a.YapilmaTarihi.Day</strong>
+                                                <span>@a.YapilmaTarihi.ToString("MMM yy")</span>
+                                            </div>
+                                            <div class="doz-bilgi">
+                                                <strong>@a.AsiAdi</strong>
+                                                <span>
+                                                    @(a.SonrakiDozTarihi.HasValue
+                                                        ? "Sonraki doz: " + a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") + (gecikti ? " (gecikmiş)" : "")
+                                                        : "Tek doz")
+                                                </span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İşlemler -->
+            <div class="col-lg-4">
+                <div class="dt-yan uy-onizleme">
+                    <div class="ozet-baslik"><span class="material-symbols-outlined">bolt</span> İşlemler</div>
+
+                    @if (onaylanabilir || reddedilebilir)
+                    {
+                        <div class="dt-aksiyon mb-3">
+                            @if (onaylanabilir)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@Model.RandevuId" method="post">
+                                    <button type="submit" class="btn-vk btn-vk-primary w-100">
+                                        <span class="material-symbols-outlined">check_circle</span> Randevuyu Onayla
+                                    </button>
+                                </form>
+                            }
+                            @if (reddedilebilir)
+                            {
+                                <form asp-action="Reddet" asp-route-id="@Model.RandevuId" method="post" onsubmit="return confirm('Bu randevu reddedilsin mi?');">
+                                    <button type="submit" class="btn-vk btn-vk-danger-ghost w-100">
+                                        <span class="material-symbols-outlined">block</span> Randevuyu Reddet
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+
+                    @if (tamamlanabilir || notDuzenlenebilir)
+                    {
+                        <form asp-action="MuayeneTamamla" method="post">
+                            <input type="hidden" name="RandevuId" value="@Model.RandevuId" />
+                            <label for="MuayeneNotu" class="uy-label">
+                                @(notDuzenlenebilir ? "Muayene Notunu Düzenle" : "Muayene Notu") <span class="zorunlu">*</span>
+                            </label>
+                            <textarea id="MuayeneNotu" name="MuayeneNotu" class="vp-not-alan" maxlength="2000" required
+                                      placeholder="Bulgular, uygulanan tedavi, öneriler ve kontrol tarihi...">@Model.MuayeneNotu</textarea>
+                            <span class="uy-ipucu"><span id="notSayac">@(Model.MuayeneNotu?.Length ?? 0)</span> / 2000 · Not, hayvan sahibinin randevu detayında görünür.</span>
+                            <button type="submit" class="btn-vk btn-vk-primary w-100 mt-3">
+                                <span class="material-symbols-outlined">@(notDuzenlenebilir ? "save" : "task_alt")</span>
+                                @(notDuzenlenebilir ? "Notu Güncelle" : "Muayeneyi Tamamla")
+                            </button>
+                        </form>
+                    }
+                    else if (Model.Durum == RandevuDurum.Onaylandi)
+                    {
+                        <div class="dt-mesaj onaylandi mb-0">
+                            <span class="material-symbols-outlined">info</span>
+                            <div>Muayene notunu randevu gününde (@Model.BaslangicZamani.ToString("dd MMMM")) girip randevuyu tamamlayabilirsiniz.</div>
+                        </div>
+                    }
+                    else if (Model.Durum == RandevuDurum.Bekliyor)
+                    {
+                        <div class="dt-mesaj bekliyor mb-0">
+                            <span class="material-symbols-outlined">info</span>
+                            <div>Muayene notu girebilmek için önce randevuyu onaylayın.</div>
+                        </div>
+                    }
+                    else if (!notDuzenlenebilir)
+                    {
+                        <div class="dt-mesaj @sinif mb-0">
+                            <span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>
+                            <div>Bu randevu @RandevuBilgi.Metin(Model.Durum).ToLower(); işlem yapılamaz.</div>
+                        </div>
+                    }
+
+                    <a asp-action="RandevuList" class="btn-vk btn-vk-tonal w-100 mt-3">
+                        <span class="material-symbols-outlined">arrow_back</span> Randevularım
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#MuayeneNotu').on('input', function () { $('#notSayac').text(this.value.length); });
+        });
+    </script>
+}

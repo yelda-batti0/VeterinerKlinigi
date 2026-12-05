@@ -26,5 +26,8 @@ namespace VeterinerKlinigi.Services
         Task<ServisSonucu<Randevu>> RandevuGuncelleYoneticiAsync(UpdateRandevuDto dto);
 
         Task<ServisSonucu<bool>> RandevuSilAsync(int randevuId);
+
+        // Hekim: onaylı randevuyu muayene notuyla tamamlar (tamamlanmışsa yalnızca notu günceller)
+        Task<ServisSonucu<Randevu>> MuayeneTamamlaAsync(int veterinerId, MuayeneNotuDto dto);
     }
 }

@@ -1,0 +1,46 @@
+﻿@model ResultRandevuDto
+@{
+    var donus = Context.Request.Path + Context.Request.QueryString;
+    bool onaylanabilir = Model.Durum == RandevuDurum.Bekliyor && Model.BaslangicZamani > DateTime.Now;
+    bool gecmis = !(Model.BaslangicZamani >= DateTime.Now
+                    && (Model.Durum == RandevuDurum.Bekliyor || Model.Durum == RandevuDurum.Onaylandi));
+}
+
+<div class="rdv-kart @(gecmis ? "gecmis" : "")">
+    <div class="rdv-tarih">
+        <strong>@Model.BaslangicZamani.Day</strong>
+        <span>@Model.BaslangicZamani.ToString("MMM yyyy")</span>
+        <small>@Model.BaslangicZamani.ToString("HH:mm")</small>
+    </div>
+
+    <div class="rdv-bilgi">
+        <h3>@Model.HizmetAd</h3>
+        <div class="rdv-meta">
+            <span><span class="material-symbols-outlined">pets</span>@Model.EvcilHayvanAd (@Model.EvcilHayvanTur)</span>
+            <span><span class="material-symbols-outlined">person</span>@Model.SahipAdSoyad</span>
+            <span><span class="material-symbols-outlined">schedule</span>@Model.BaslangicZamani.ToString("dddd") · @Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm")</span>
+        </div>
+    </div>
+
+    <div class="rdv-sag">
+        <span class="rdv-durum @RandevuBilgi.Sinif(Model.Durum)">
+            <span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>@RandevuBilgi.Metin(Model.Durum)
+        </span>
+        <div class="vp-aksiyonlar">
+            @if (onaylanabilir)
+            {
+                <form asp-controller="VeterinerPanel" asp-action="Onayla" asp-route-id="@Model.RandevuId" method="post">
+                    <input type="hidden" name="donus" value="@donus" />
+                    <button type="submit" class="vp-mini-btn onay" title="Onayla"><span class="material-symbols-outlined">check</span></button>
+                </form>
+                <form asp-controller="VeterinerPanel" asp-action="Reddet" asp-route-id="@Model.RandevuId" method="post" onsubmit="return confirm('Bu randevu reddedilsin mi?');">
+                    <input type="hidden" name="donus" value="@donus" />
+                    <button type="submit" class="vp-mini-btn red" title="Reddet"><span class="material-symbols-outlined">close</span></button>
+                </form>
+            }
+            <a asp-controller="VeterinerPanel" asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="vp-mini-btn detay" title="Detay">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </a>
+        </div>
+    </div>
+</div>

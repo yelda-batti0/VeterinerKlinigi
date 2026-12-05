@@ -303,6 +303,40 @@ namespace VeterinerKlinigi.Services
             return ServisSonucu<bool>.Tamam(true);
         }
 
+        public async Task<ServisSonucu<Randevu>> MuayeneTamamlaAsync(int veterinerId, MuayeneNotuDto dto)
+        {
+            // Hekim yalnızca kendi randevusunda işlem yapabilir
+            var randevu = await _context.Randevular
+                .FirstOrDefaultAsync(r => r.RandevuId == dto.RandevuId && r.VeterinerId == veterinerId);
+            if (randevu == null)
+                return ServisSonucu<Randevu>.Basarisiz("Randevu bulunamadı.");
+
+            var not = (dto.MuayeneNotu ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(not))
+                return ServisSonucu<Randevu>.Basarisiz("Muayene notu boş bırakılamaz.");
+
+            // Zaten tamamlanmışsa sadece not güncellenir
+            if (randevu.Durum == RandevuDurum.Tamamlandi)
+            {
+                randevu.MuayeneNotu = not;
+                await _context.SaveChangesAsync();
+                return ServisSonucu<Randevu>.Tamam(randevu);
+            }
+
+            if (randevu.Durum != RandevuDurum.Onaylandi)
+                return ServisSonucu<Randevu>.Basarisiz("Yalnızca onaylanmış randevular tamamlanabilir.");
+
+            if (randevu.BaslangicZamani.Date > DateTime.Today)
+                return ServisSonucu<Randevu>.Basarisiz("İleri tarihli bir randevu henüz tamamlanamaz.");
+
+            randevu.Durum = RandevuDurum.Tamamlandi;
+            randevu.MuayeneNotu = not;
+            await _context.SaveChangesAsync();
+
+            return ServisSonucu<Randevu>.Tamam(randevu);
+        }
+
+
         // =====================================================
         // YARDIMCILAR
         // =====================================================

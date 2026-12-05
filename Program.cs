@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Context;
 using VeterinerKlinigi.Entities;
 using VeterinerKlinigi.Services;
+using Microsoft.AspNetCore.Authentication;
+using VeterinerKlinigi.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,15 +70,80 @@ builder.Services.ConfigureApplicationCookie(options =>
         Yonlendir(context.HttpContext, context.RedirectUri);
         return Task.CompletedTask;
     };
+
+    // /api isteklerinde Login sayfasına yönlendirmek yerine 401 / 403 dön
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+
 });
 
 builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 
-builder.Services.AddControllersWithViews();
+// Swagger: yalnızca /api uçlarını belgeler
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { Title = "Veteriner Kliniği API", Version = "v1" });
+    c.DocInclusionPredicate((doc, api) => api.RelativePath != null && api.RelativePath.StartsWith("api/"));
+});
+
+// ================= MCP =================
+builder.Services.AddHttpContextAccessor();
+
+// /mcp için token doğrulama şeması (site çerezle çalışmaya devam eder)
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenHandler>(McpTokenHandler.SemaAdi, null);
+
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy("McpErisimi", p => p
+        .AddAuthenticationSchemes(McpTokenHandler.SemaAdi)
+        .RequireAuthenticatedUser()
+        .RequireRole(Roller.Uye));
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<VeterinerMcpAraclari>();
+
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+// Geliştirme ortamında test hesaplarını giriş yapılabilir hale getir
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await VeterinerKlinigi.Context.DemoHesapSeeder.CalistirAsync(scope.ServiceProvider);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Veteriner Kliniği API v1");
+        c.DocumentTitle = "Veteriner Kliniği API";
+    });
+}
+
 
 // Rolleri ve admin hesabını oluştur
 using (var scope = app.Services.CreateScope())
@@ -94,7 +161,8 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseHttpsRedirection());
 app.UseStaticFiles();
 
 // Türkçe kültür (ondalık virgül, Türkçe tarih ve ay adları)
@@ -110,6 +178,9 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// MCP ucu: yalnızca geçerli token'a sahip üyeler
+app.MapMcp("/mcp").RequireAuthorization("McpErisimi");
 
 // /admin yazınca panel açılsın
 app.MapControllerRoute(

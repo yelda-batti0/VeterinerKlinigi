@@ -1,0 +1,139 @@
+﻿@model CreateAsiKaydiDto
+@{
+    ViewData["Title"] = "Aşı Ekle";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var hayvan = (EvcilHayvan)ViewBag.Hayvan;
+    var oneriler = HayvanBilgi.AsiOnerileri(hayvan.Tur);
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="EvcilHayvan" asp-action="EvcilHayvanList">Hayvanlarım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-action="AsiKaydiList" asp-route-id="@hayvan.EvcilHayvanId">@hayvan.Ad</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Aşı Ekle</span>
+        </nav>
+        <div class="hayvan-baslik">
+            <div class="hayvan-avatar kucuk">
+                <div class="pet-foto-ic">
+                    @if (!string.IsNullOrEmpty(hayvan.FotografUrl))
+                    {
+                        <img src="@hayvan.FotografUrl" alt="@hayvan.Ad" />
+                    }
+                    else
+                    {
+                        <span class="material-symbols-outlined">@HayvanBilgi.Ikon(hayvan.Tur)</span>
+                    }
+                </div>
+            </div>
+            <div>
+                <span class="eyebrow mb-1">@hayvan.Ad</span>
+                <h1 class="mb-0">Yeni Aşı Kaydı</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <form asp-action="CreateAsiKaydi" method="post">
+            <input type="hidden" asp-for="EvcilHayvanId" />
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div asp-validation-summary="ModelOnly" class="uy-ozet"></div>
+
+                    <div class="uy-panel">
+                        <div class="uy-panel-baslik">
+                            <span class="no">1</span>
+                            <div>
+                                <h2>Aşı</h2>
+                                <p>Hangi aşı yapıldı?</p>
+                            </div>
+                        </div>
+
+                        <label asp-for="AsiAdi" class="uy-label">Aşı Adı <span class="zorunlu">*</span></label>
+                        <div class="uy-alan">
+                            <span class="material-symbols-outlined">vaccines</span>
+                            <input asp-for="AsiAdi" class="uy-input" placeholder="Örn. Kuduz" autocomplete="off" />
+                        </div>
+                        <span asp-validation-for="AsiAdi" class="uy-hata"></span>
+
+                        <div class="oneri-cipler">
+                            @foreach (var o in oneriler)
+                            {
+                                <button type="button" class="oneri-cip" data-oneri="@o">@o</button>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="uy-panel">
+                        <div class="uy-panel-baslik">
+                            <span class="no">2</span>
+                            <div>
+                                <h2>Tarihler</h2>
+                                <p>Yapıldığı gün ve varsa sonraki doz</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="YapilmaTarihi" class="uy-label">Yapılma Tarihi <span class="zorunlu">*</span></label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">event_available</span>
+                                    <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="uy-input"
+                                           min="@hayvan.DogumTarihi.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <span asp-validation-for="YapilmaTarihi" class="uy-hata"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="SonrakiDozTarihi" class="uy-label">Sonraki Doz Tarihi</label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">event_upcoming</span>
+                                    <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="uy-input" />
+                                </div>
+                                <span asp-validation-for="SonrakiDozTarihi" class="uy-hata"></span>
+                            </div>
+                        </div>
+
+                        <div class="oneri-cipler">
+                            <button type="button" class="oneri-cip" data-ay="1">+1 ay</button>
+                            <button type="button" class="oneri-cip" data-ay="3">+3 ay</button>
+                            <button type="button" class="oneri-cip" data-ay="6">+6 ay</button>
+                            <button type="button" class="oneri-cip" data-ay="12">+1 yıl</button>
+                            <button type="button" class="oneri-cip" data-ay="0">Sonraki doz yok</button>
+                        </div>
+
+                        <div class="doz-bilgi-kutu" id="dozBilgi"></div>
+                    </div>
+
+                    <div class="uy-aksiyonlar">
+                        <a asp-action="AsiKaydiList" asp-route-id="@hayvan.EvcilHayvanId" class="btn-vk btn-vk-ghost">Vazgeç</a>
+                        <button type="submit" class="btn-vk btn-vk-primary btn-vk-lg">
+                            <span class="material-symbols-outlined">check</span> Kaydet
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="uy-panel uy-onizleme">
+                        <div class="uy-onizleme-baslik"><span class="material-symbols-outlined">lightbulb</span> Bilgi</div>
+                        <ul class="small text-muted ps-3 mb-0 d-grid gap-2">
+                            <li>Hazır seçeneklerle sonraki doz tarihi, yapılma tarihine göre otomatik hesaplanır.</li>
+                            <li>Bir aşının sonraki dozunu yaptırdığınızda aynı adla <b>yeni bir kayıt</b> ekleyin; önceki kayıt "Sonraki doz yapıldı" olarak işaretlenir.</li>
+                            <li>Aşı takvimi için hekiminizin önerilerini esas alın.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/asi-form.js" asp-append-version="true"></script>
+}

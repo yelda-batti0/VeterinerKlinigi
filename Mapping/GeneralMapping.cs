@@ -72,31 +72,28 @@ namespace VeterinerKlinigi.Mapping
             CreateMap<Musaitlik, UpdateMusaitlikDto>().ReverseMap();
             CreateMap<Musaitlik, DeleteMusaitlikDto>();
 
-            // ---------- EVCİL HAYVAN ----------
+            // ---------- Evcil Hayvan ----------
             CreateMap<EvcilHayvan, ResultEvcilHayvanDto>()
-                .ForMember(dest => dest.SahipAdSoyad, opt => opt.MapFrom(src => src.AppUser!.Ad + " " + src.AppUser.Soyad))
+                .ForMember(dest => dest.SahipAdSoyad, opt => opt.MapFrom(src => src.AppUser != null ? src.AppUser.Ad + " " + src.AppUser.Soyad : ""))
                 .ForMember(dest => dest.AsiSayisi, opt => opt.MapFrom(src => src.AsiKayitlari.Count))
                 .ForMember(dest => dest.YaklasanAsiTarihi, opt => opt.MapFrom(src => src.AsiKayitlari
-                    .Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date >= DateTime.Today)
-                    .Select(a => a.SonrakiDozTarihi)
-                    .Min()));
-            CreateMap<EvcilHayvan, CreateEvcilHayvanDto>().ReverseMap();
-            CreateMap<EvcilHayvan, UpdateEvcilHayvanDto>()
-                .ReverseMap()
-                .ForMember(dest => dest.FotografUrl, opt => opt.Ignore());
+                    .Where(a => a.SonrakiDozTarihi != null && a.SonrakiDozTarihi >= DateTime.Today)
+                    .Min(a => a.SonrakiDozTarihi)));
+
+            CreateMap<EvcilHayvan, UpdateEvcilHayvanDto>();
+
             CreateMap<EvcilHayvan, DeleteEvcilHayvanDto>()
                 .ForMember(dest => dest.AsiSayisi, opt => opt.MapFrom(src => src.AsiKayitlari.Count))
                 .ForMember(dest => dest.RandevuSayisi, opt => opt.MapFrom(src => src.Randevular.Count));
 
-            // ---------- AŞI KAYDI ----------
+            // ---------- Aşı Kaydı ----------
             CreateMap<AsiKaydi, ResultAsiKaydiDto>()
-                .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan!.Ad));
-            CreateMap<AsiKaydi, CreateAsiKaydiDto>().ReverseMap();
-            CreateMap<AsiKaydi, UpdateAsiKaydiDto>()
-                .ReverseMap()
-                .ForMember(dest => dest.EvcilHayvanId, opt => opt.Ignore());
+                .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan != null ? src.EvcilHayvan.Ad : ""));
+
+            CreateMap<AsiKaydi, UpdateAsiKaydiDto>();
+
             CreateMap<AsiKaydi, DeleteAsiKaydiDto>()
-                .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan!.Ad));
+                .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan != null ? src.EvcilHayvan.Ad : ""));
 
             // ---------- RANDEVU ----------
             CreateMap<Randevu, ResultRandevuDto>()

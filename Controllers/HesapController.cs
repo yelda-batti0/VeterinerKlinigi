@@ -104,8 +104,8 @@ namespace VeterinerKlinigi.Controllers
             // Kayıttan sonra otomatik giriş
             await _signInManager.SignInAsync(kullanici, isPersistent: false);
 
-            TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}! Hesabınız oluşturuldu.";
-            return RedirectToAction("Index", "Default");
+            TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}! İlk dostunuzu ekleyerek başlayın.";
+            return RedirectToAction("EvcilHayvanList", "EvcilHayvan");
         }
 
         // ---------- ÇIKIŞ ----------
@@ -119,13 +119,18 @@ namespace VeterinerKlinigi.Controllers
         }
 
         // Giriş yapan kişiyi rolüne göre ilgili sayfaya gönderir
+        // Giriş yapan kişiyi rolüne göre ilgili sayfaya gönderir
         private async Task<IActionResult> RoleGoreYonlendir(AppUser kullanici)
         {
             if (await _userManager.IsInRoleAsync(kullanici, Roller.Admin))
                 return RedirectToAction("Index", "Dashboard");
 
-            // Veteriner paneli ve üye sayfaları ilerleyen adımlarda eklenince buradan oraya yönlendireceğiz
             TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}!";
+
+            if (await _userManager.IsInRoleAsync(kullanici, Roller.Uye))
+                return RedirectToAction("EvcilHayvanList", "EvcilHayvan");
+
+            // Veteriner paneli ilerleyen adımda eklenecek
             return RedirectToAction("Index", "Default");
         }
     }

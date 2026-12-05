@@ -1,0 +1,137 @@
+﻿@model List<ResultEvcilHayvanDto>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Hayvanlarım</span>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <span class="eyebrow">Üye Paneli</span>
+                <h1>Hayvanlarım</h1>
+                <p>Dostlarınızın bilgilerini, aşı takvimini ve randevularını tek yerden yönetin.</p>
+            </div>
+            @if (Model.Any())
+            {
+                <a asp-controller="EvcilHayvan" asp-action="CreateEvcilHayvan" class="btn-vk btn-vk-primary btn-vk-lg">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>Yeni Dost Ekle</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        @if (!Model.Any())
+        {
+            <div class="uy-bos">
+                <div class="uy-bos-ikon"><span class="material-symbols-outlined">pets</span></div>
+                <h3>Henüz bir dost eklemediniz</h3>
+                <p>Evcil hayvanınızı ekleyin; aşı takibi yapın ve dilediğiniz klinikten randevu alın.</p>
+                <a asp-controller="EvcilHayvan" asp-action="CreateEvcilHayvan" class="btn-vk btn-vk-primary btn-vk-lg">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>İlk Dostunu Ekle</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var h in Model)
+                {
+                    var ikon = HayvanBilgi.Ikon(h.Tur);
+                    var irkMetni = string.IsNullOrWhiteSpace(h.Irk) ? "Irk belirtilmedi" : h.Irk;
+
+                    <div class="col-xl-3 col-lg-4 col-md-6">
+                        <div class="pet-card">
+                            <div class="pet-foto">
+                                <div class="pet-foto-ic">
+                                    @if (!string.IsNullOrEmpty(h.FotografUrl))
+                                    {
+                                        <img src="@h.FotografUrl" alt="@h.Ad" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined">@ikon</span>
+                                    }
+                                </div>
+                                <span class="pet-tur"><span class="material-symbols-outlined">@ikon</span>@h.Tur</span>
+                            </div>
+
+                            <div class="pet-govde">
+                                <h3>@h.Ad</h3>
+                                <div class="pet-irk">@irkMetni</div>
+
+                                <div class="pet-bilgiler">
+                                    <div class="pet-bilgi">
+                                        <strong>@HayvanBilgi.Yas(h.DogumTarihi)</strong>
+                                        <span>Yaş</span>
+                                    </div>
+                                    <div class="pet-bilgi">
+                                        <strong>@h.Kilo.ToString("0.##") kg</strong>
+                                        <span>Kilo</span>
+                                    </div>
+                                    <div class="pet-bilgi">
+                                        <strong>@h.AsiSayisi</strong>
+                                        <span>Aşı</span>
+                                    </div>
+                                </div>
+
+                                @if (h.YaklasanAsiTarihi.HasValue)
+                                {
+                                    var asiTarihi = h.YaklasanAsiTarihi.Value.Date;
+                                    var kalanGun = (asiTarihi - DateTime.Today).Days;
+                                    var kalanMetni = kalanGun == 0 ? "bugün" : kalanGun + " gün sonra";
+
+                                    <div class="pet-asi var">
+                                        <span class="material-symbols-outlined">vaccines</span>
+                                        <span>Sonraki aşı: <b>@asiTarihi.ToString("dd MMM yyyy")</b> (@kalanMetni)</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="pet-asi yok">
+                                        <span class="material-symbols-outlined">event_busy</span>
+                                        <span>Planlanmış aşı yok</span>
+                                    </div>
+                                }
+
+                                <div class="pet-aksiyon">
+                                    <a asp-controller="AsiKaydi" asp-action="AsiKaydiList" asp-route-id="@h.EvcilHayvanId" class="pet-btn">
+                                        <span class="material-symbols-outlined">vaccines</span> Aşı Takvimi
+                                    </a>
+                                    <a asp-controller="EvcilHayvan" asp-action="UpdateEvcilHayvan" asp-route-id="@h.EvcilHayvanId" class="pet-btn ikonlu" title="Düzenle">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </a>
+                                    <a asp-controller="EvcilHayvan" asp-action="DeleteEvcilHayvan" asp-route-id="@h.EvcilHayvanId" class="pet-btn sil" title="Sil">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Yeni ekle kartı -->
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <a asp-controller="EvcilHayvan" asp-action="CreateEvcilHayvan" class="pet-ekle-kart">
+                        <div>
+                            <div class="ikon"><span class="material-symbols-outlined">add</span></div>
+                            Yeni Dost Ekle
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>

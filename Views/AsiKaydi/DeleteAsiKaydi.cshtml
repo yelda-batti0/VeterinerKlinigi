@@ -1,0 +1,53 @@
+﻿@model DeleteAsiKaydiDto
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+    var hayvan = (EvcilHayvan)ViewBag.Hayvan;
+}
+
+<section class="section">
+    <div class="site-px">
+        <div class="uy-sil">
+            <div class="uy-sil-ust">
+                <div class="uy-sil-ikon"><span class="material-symbols-outlined">delete</span></div>
+                <h1>Aşı kaydını silmek istiyor musunuz?</h1>
+                <p class="text-muted mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+
+            <div class="uy-sil-govde">
+                <div class="uy-sil-hayvan">
+                    <div class="foto-onizleme">
+                        <div class="pet-foto-ic">
+                            @if (!string.IsNullOrEmpty(hayvan.FotografUrl))
+                            {
+                                <img src="@hayvan.FotografUrl" alt="@hayvan.Ad" />
+                            }
+                            else
+                            {
+                                <span class="material-symbols-outlined">@HayvanBilgi.Ikon(hayvan.Tur)</span>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        <strong class="d-block fs-5">@Model.AsiAdi</strong>
+                        <span class="text-muted small">
+                            @Model.EvcilHayvanAd · @Model.YapilmaTarihi.ToString("dd MMMM yyyy")
+                            @if (Model.SonrakiDozTarihi.HasValue)
+                            {
+                                <text> · Sonraki doz: @Model.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</text>
+                            }
+                        </span>
+                    </div>
+                </div>
+
+                <form asp-action="DeleteAsiKaydi" method="post" class="d-flex gap-2">
+                    <input type="hidden" asp-for="AsiKaydiId" />
+                    <a asp-action="AsiKaydiList" asp-route-id="@hayvan.EvcilHayvanId" class="btn-vk btn-vk-tonal flex-fill">Vazgeç</a>
+                    <button type="submit" class="btn-vk btn-vk-danger flex-fill">
+                        <span class="material-symbols-outlined">delete</span> Evet, Sil
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

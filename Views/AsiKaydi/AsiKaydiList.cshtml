@@ -1,0 +1,211 @@
+﻿@model List<ResultAsiKaydiDto>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var hayvan = (EvcilHayvan)ViewBag.Hayvan;
+    var bugun = DateTime.Today;
+
+    // Kaydın "sonraki doz" durumu
+    string Durum(ResultAsiKaydiDto a)
+    {
+        if (a.SonrakiDozTarihi == null) return "tek";
+
+        // Aynı aşının daha yeni bir kaydı varsa sonraki doz yapılmış sayılır
+        bool yapildi = Model.Any(b => b.AsiKaydiId != a.AsiKaydiId
+            && string.Equals(b.AsiAdi.Trim(), a.AsiAdi.Trim(), StringComparison.CurrentCultureIgnoreCase)
+            && b.YapilmaTarihi > a.YapilmaTarihi);
+        if (yapildi) return "tamam";
+
+        int gun = (a.SonrakiDozTarihi.Value.Date - bugun).Days;
+        if (gun < 0) return "gecikti";
+        if (gun <= 30) return "yakin";
+        return "planli";
+    }
+
+    var durumlar = Model.ToDictionary(a => a.AsiKaydiId, a => Durum(a));
+    var bekleyenler = Model
+        .Where(a => durumlar[a.AsiKaydiId] is "gecikti" or "yakin" or "planli")
+        .OrderBy(a => a.SonrakiDozTarihi)
+        .ToList();
+    int gecikmisSayi = bekleyenler.Count(a => durumlar[a.AsiKaydiId] == "gecikti");
+    int yaklasanSayi = bekleyenler.Count - gecikmisSayi;
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-controller="EvcilHayvan" asp-action="EvcilHayvanList">Hayvanlarım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>@hayvan.Ad</span>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="hayvan-baslik">
+                <div class="hayvan-avatar">
+                    <div class="pet-foto-ic">
+                        @if (!string.IsNullOrEmpty(hayvan.FotografUrl))
+                        {
+                            <img src="@hayvan.FotografUrl" alt="@hayvan.Ad" />
+                        }
+                        else
+                        {
+                            <span class="material-symbols-outlined">@HayvanBilgi.Ikon(hayvan.Tur)</span>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <span class="eyebrow mb-1">Aşı Takvimi</span>
+                    <h1 class="mb-1">@hayvan.Ad</h1>
+                    <p>@hayvan.Tur · @HayvanBilgi.Yas(hayvan.DogumTarihi)</p>
+                </div>
+            </div>
+
+            <a asp-action="CreateAsiKaydi" asp-route-id="@hayvan.EvcilHayvanId" class="btn-vk btn-vk-primary btn-vk-lg">
+                <span class="material-symbols-outlined">add</span>
+                <span>Aşı Ekle</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        @if (!Model.Any())
+        {
+            <div class="uy-bos">
+                <div class="uy-bos-ikon"><span class="material-symbols-outlined">vaccines</span></div>
+                <h3>Henüz aşı kaydı yok</h3>
+                <p>@hayvan.Ad için yapılan aşıları ekleyin; sonraki doz tarihlerini sizin yerinize takip edelim.</p>
+                <a asp-action="CreateAsiKaydi" asp-route-id="@hayvan.EvcilHayvanId" class="btn-vk btn-vk-primary btn-vk-lg">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>İlk Aşıyı Ekle</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Özet -->
+            <div class="asi-ozet">
+                <div class="asi-ozet-kutu">
+                    <div class="ikon teal"><span class="material-symbols-outlined">vaccines</span></div>
+                    <div><strong>@Model.Count</strong><span class="etiket">Toplam aşı kaydı</span></div>
+                </div>
+                <div class="asi-ozet-kutu">
+                    <div class="ikon blue"><span class="material-symbols-outlined">event_upcoming</span></div>
+                    <div><strong>@yaklasanSayi</strong><span class="etiket">Yaklaşan / planlı doz</span></div>
+                </div>
+                <div class="asi-ozet-kutu">
+                    <div class="ikon red"><span class="material-symbols-outlined">event_busy</span></div>
+                    <div><strong>@gecikmisSayi</strong><span class="etiket">Gecikmiş doz</span></div>
+                </div>
+            </div>
+
+            @if (gecikmisSayi > 0)
+            {
+                <div class="asi-gecikme">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span>
+                        <b>@gecikmisSayi aşının sonraki dozu gecikmiş.</b>
+                        Dozu yaptırdıysanız yeni bir aşı kaydı ekleyin; yaptırmadıysanız bir kliniğimizden randevu almanızı öneririz.
+                    </span>
+                </div>
+            }
+
+            <div class="row g-4 align-items-start">
+                <!-- Geçmiş -->
+                <div class="col-lg-7">
+                    <div class="asi-kart">
+                        <div class="asi-kart-baslik">
+                            <h2><span class="material-symbols-outlined">history</span> Aşı Geçmişi</h2>
+                        </div>
+
+                        <div class="asi-zaman">
+                            @foreach (var a in Model)
+                            {
+                                var d = durumlar[a.AsiKaydiId];
+                                int kalan = a.SonrakiDozTarihi.HasValue ? (a.SonrakiDozTarihi.Value.Date - bugun).Days : 0;
+
+                                <div class="asi-olay @d">
+                                    <div class="asi-olay-ust">
+                                        <div>
+                                            <span class="asi-tarih">@a.YapilmaTarihi.ToString("dd MMMM yyyy")</span>
+                                            <h3>@a.AsiAdi</h3>
+                                        </div>
+                                        <div class="asi-islem">
+                                            <a asp-action="UpdateAsiKaydi" asp-route-id="@a.AsiKaydiId" title="Düzenle"><span class="material-symbols-outlined">edit</span></a>
+                                            <a asp-action="DeleteAsiKaydi" asp-route-id="@a.AsiKaydiId" class="sil" title="Sil"><span class="material-symbols-outlined">delete</span></a>
+                                        </div>
+                                    </div>
+
+                                    @switch (d)
+                                    {
+                                        case "tek":
+                                            <span class="asi-durum tek"><span class="material-symbols-outlined">check</span>Tek doz</span>
+                                            break;
+                                        case "tamam":
+                                            <span class="asi-durum tamam"><span class="material-symbols-outlined">task_alt</span>Sonraki doz yapıldı</span>
+                                            break;
+                                        case "gecikti":
+                                            <span class="asi-durum gecikti"><span class="material-symbols-outlined">error</span>Sonraki doz @(-kalan) gün gecikti (@a.SonrakiDozTarihi!.Value.ToString("dd.MM.yyyy"))</span>
+                                            break;
+                                        case "yakin":
+                                            <span class="asi-durum yakin"><span class="material-symbols-outlined">schedule</span>Sonraki doz @(kalan == 0 ? "bugün" : $"{kalan} gün sonra")</span>
+                                            break;
+                                        default:
+                                            <span class="asi-durum planli"><span class="material-symbols-outlined">event</span>Sonraki doz: @a.SonrakiDozTarihi!.Value.ToString("dd MMMM yyyy")</span>
+                                            break;
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Yaklaşan dozlar -->
+                <div class="col-lg-5">
+                    <div class="asi-kart uy-onizleme">
+                        <div class="asi-kart-baslik">
+                            <h2><span class="material-symbols-outlined">event_upcoming</span> Bekleyen Dozlar</h2>
+                        </div>
+
+                        @if (!bekleyenler.Any())
+                        {
+                            <div class="doz-bos">
+                                <span class="material-symbols-outlined">verified</span>
+                                Bekleyen doz yok, her şey yolunda!
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="doz-liste">
+                                @foreach (var a in bekleyenler)
+                                {
+                                    var tarih = a.SonrakiDozTarihi!.Value.Date;
+                                    int kalan = (tarih - bugun).Days;
+                                    bool gecikti = kalan < 0;
+
+                                    <div class="doz @(gecikti ? "gecikti" : "")">
+                                        <div class="doz-gun">
+                                            <strong>@tarih.Day</strong>
+                                            <span>@tarih.ToString("MMM yy")</span>
+                                        </div>
+                                        <div class="doz-bilgi">
+                                            <strong>@a.AsiAdi</strong>
+                                            <span>
+                                                @(gecikti ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün kaldı")
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

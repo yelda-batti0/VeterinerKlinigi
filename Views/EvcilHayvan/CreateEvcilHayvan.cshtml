@@ -1,0 +1,161 @@
+﻿@model CreateEvcilHayvanDto
+@{
+    ViewData["Title"] = "Yeni Dost Ekle";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-action="EvcilHayvanList">Hayvanlarım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Yeni Dost</span>
+        </nav>
+        <span class="eyebrow">Üye Paneli</span>
+        <h1>Yeni Dost Ekle</h1>
+        <p>Evcil hayvanınızın bilgilerini girin; sağdaki kartta nasıl görüneceğini anında izleyin.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <form asp-action="CreateEvcilHayvan" method="post" enctype="multipart/form-data">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div asp-validation-summary="ModelOnly" class="uy-ozet"></div>
+
+                    <!-- 1. Tür -->
+                    <div class="uy-panel">
+                        <div class="uy-panel-baslik">
+                            <span class="no">1</span>
+                            <div>
+                                <h2>Türü Seçin</h2>
+                                <p>Dostunuz hangi tür?</p>
+                            </div>
+                        </div>
+                        <div class="tur-grid">
+                            @foreach (var t in HayvanBilgi.Turler)
+                            {
+                                <label class="tur-kart">
+                                    <input type="radio" name="Tur" value="@t.Ad" data-ikon="@t.Ikon" checked="@(Model.Tur == t.Ad)" />
+                                    <span class="ic"><span class="material-symbols-outlined">@t.Ikon</span>@t.Ad</span>
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="Tur" class="uy-hata"></span>
+                    </div>
+
+                    <!-- 2. Bilgiler -->
+                    <div class="uy-panel">
+                        <div class="uy-panel-baslik">
+                            <span class="no">2</span>
+                            <div>
+                                <h2>Temel Bilgiler</h2>
+                                <p>Ad, ırk, doğum tarihi ve kilo</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Ad" class="uy-label">Adı <span class="zorunlu">*</span></label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">badge</span>
+                                    <input asp-for="Ad" class="uy-input" placeholder="Örn. Pamuk" />
+                                </div>
+                                <span asp-validation-for="Ad" class="uy-hata"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Irk" class="uy-label">Irkı</label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">category</span>
+                                    <input asp-for="Irk" class="uy-input" placeholder="Örn. Tekir, Golden Retriever" />
+                                </div>
+                                <span asp-validation-for="Irk" class="uy-hata"></span>
+                                <span class="uy-ipucu">İsteğe bağlı</span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="DogumTarihi" class="uy-label">Doğum Tarihi <span class="zorunlu">*</span></label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">cake</span>
+                                    <input asp-for="DogumTarihi" class="uy-input" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <span asp-validation-for="DogumTarihi" class="uy-hata"></span>
+                                <span class="uy-ipucu">Tam bilmiyorsanız yaklaşık bir tarih girebilirsiniz.</span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Kilo" class="uy-label">Kilo <span class="zorunlu">*</span></label>
+                                <div class="uy-alan">
+                                    <span class="material-symbols-outlined">monitor_weight</span>
+                                    <input asp-for="Kilo" asp-format="{0:0.##}" class="uy-input" placeholder="4,5" />
+                                    <span class="uy-birim">kg</span>
+                                </div>
+                                <span asp-validation-for="Kilo" class="uy-hata"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Fotoğraf -->
+                    <div class="uy-panel">
+                        <div class="uy-panel-baslik">
+                            <span class="no">3</span>
+                            <div>
+                                <h2>Fotoğraf</h2>
+                                <p>İsteğe bağlı · JPG, PNG veya WEBP · en fazla 2 MB</p>
+                            </div>
+                        </div>
+                        <div class="foto-alan">
+                            <div class="foto-onizleme"><div class="pet-foto-ic" data-foto-kutu></div></div>
+                            <div>
+                                <label class="foto-sec">
+                                    <span class="material-symbols-outlined">upload</span> Fotoğraf Seç
+                                    <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                                </label>
+                                <span class="foto-adi" id="fotoAdi">Dosya seçilmedi</span>
+                                <span class="uy-hata" id="fotoHata"></span>
+                                <span asp-validation-for="Fotograf" class="uy-hata"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="uy-aksiyonlar">
+                        <a asp-action="EvcilHayvanList" class="btn-vk btn-vk-ghost">Vazgeç</a>
+                        <button type="submit" class="btn-vk btn-vk-primary btn-vk-lg">
+                            <span class="material-symbols-outlined">check</span> Kaydet
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Önizleme -->
+                <div class="col-lg-4">
+                    <div class="uy-onizleme">
+                        <div class="uy-onizleme-baslik"><span class="material-symbols-outlined">visibility</span> Canlı Önizleme</div>
+                        <div class="pet-card">
+                            <div class="pet-foto">
+                                <div class="pet-foto-ic" data-foto-kutu></div>
+                                <span class="pet-tur"><span class="material-symbols-outlined" id="onizTurIkon">pets</span><span id="onizTur">Tür</span></span>
+                            </div>
+                            <div class="pet-govde">
+                                <h3 id="onizAd">Dostunuzun adı</h3>
+                                <div class="pet-irk" id="onizIrk">Irk belirtilmedi</div>
+                                <div class="pet-bilgiler mb-0">
+                                    <div class="pet-bilgi"><strong id="onizYas">—</strong><span>Yaş</span></div>
+                                    <div class="pet-bilgi"><strong id="onizKilo">—</strong><span>Kilo</span></div>
+                                    <div class="pet-bilgi"><strong>0</strong><span>Aşı</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fotoVeri" data-mevcut=""></div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/hayvan-form.js" asp-append-version="true"></script>
+}

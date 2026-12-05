@@ -1,0 +1,62 @@
+﻿@model DeleteEvcilHayvanDto
+@{
+    ViewData["Title"] = "Kaydı Sil";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+    bool silinebilir = Model.RandevuSayisi == 0;
+}
+
+<section class="section">
+    <div class="site-px">
+        <div class="uy-sil">
+            <div class="uy-sil-ust">
+                <div class="uy-sil-ikon"><span class="material-symbols-outlined">delete</span></div>
+                <h1>@Model.Ad kaydını silmek istiyor musunuz?</h1>
+                <p class="text-muted mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+
+            <div class="uy-sil-govde">
+                <div class="uy-sil-hayvan">
+                    <div class="foto-onizleme">
+                        <div class="pet-foto-ic">
+                            @if (!string.IsNullOrEmpty(Model.FotografUrl))
+                            {
+                                <img src="@Model.FotografUrl" alt="@Model.Ad" />
+                            }
+                            else
+                            {
+                                <span class="material-symbols-outlined">@HayvanBilgi.Ikon(Model.Tur)</span>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        <strong class="d-block fs-5">@Model.Ad</strong>
+                        <span class="text-muted small">@Model.Tur · @Model.AsiSayisi aşı kaydı · @Model.RandevuSayisi randevu</span>
+                    </div>
+                </div>
+
+                @if (!silinebilir)
+                {
+                    <div class="uy-uyari">
+                        <span class="material-symbols-outlined">block</span>
+                        <span>@Model.Ad için alınmış <b>@Model.RandevuSayisi randevu</b> olduğu için bu kayıt silinemez.</span>
+                    </div>
+                }
+                else if (Model.AsiSayisi > 0)
+                {
+                    <div class="uy-uyari">
+                        <span class="material-symbols-outlined">warning</span>
+                        <span>Kayıtla birlikte <b>@Model.AsiSayisi aşı kaydı</b> da silinecek.</span>
+                    </div>
+                }
+
+                <form asp-action="DeleteEvcilHayvan" method="post" class="d-flex gap-2">
+                    <input type="hidden" asp-for="EvcilHayvanId" />
+                    <a asp-action="EvcilHayvanList" class="btn-vk btn-vk-tonal flex-fill">Vazgeç</a>
+                    <button type="submit" class="btn-vk btn-vk-danger flex-fill" @(silinebilir ? "" : "disabled")>
+                        <span class="material-symbols-outlined">delete</span> Evet, Sil
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

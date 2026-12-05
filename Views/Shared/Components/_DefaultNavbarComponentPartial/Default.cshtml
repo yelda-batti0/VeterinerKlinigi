@@ -43,6 +43,13 @@
                                 <li><a class="dropdown-item" href="/admin"><i class="bi bi-speedometer2 me-2"></i>Yönetim Paneli</a></li>
                                 <li><hr class="dropdown-divider" /></li>
                             }
+
+                                                        @if (User.IsInRole(Roller.Uye))
+                            {
+                                <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="EvcilHayvanList"><span class="material-symbols-outlined me-2" style="font-size:18px">pets</span>Hayvanlarım</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                            }
+
                             <li>
                                 <form asp-controller="Hesap" asp-action="Cikis" method="post">
                                     <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</button>
@@ -66,6 +73,12 @@
                 <a class="@Aktif("Hizmetler")" asp-controller="Default" asp-action="Hizmetler">Hizmetler</a>
                 <a class="@Aktif("Klinikler")" asp-controller="Default" asp-action="Klinikler">Klinikler</a>
                 <a class="@Aktif("Veterinerler")" asp-controller="Default" asp-action="Veterinerler">Veterinerler</a>
+
+                                @if (User.IsInRole(Roller.Uye))
+                {
+                    <a asp-controller="EvcilHayvan" asp-action="EvcilHayvanList">Hayvanlarım</a>
+                }
+
                 @if (Model == null)
                 {
                     <a asp-controller="Hesap" asp-action="Login">Giriş Yap</a>

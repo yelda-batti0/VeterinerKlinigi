@@ -1004,4 +1004,552 @@
     .doz-bilgi-kutu { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; padding: .8rem 1rem; border-radius: 14px; background: rgba(204,229,255,.45); color: #004b74; font-size: .85rem; font-weight: 600; }
     .doz-bilgi-kutu .material-symbols-outlined { font-size: 20px; }
 
+    /* =========================================
+           RANDEVU AL - adım adım
+           ========================================= */
+    .adim-kart {
+        background: #fff;
+        border-radius: 24px;
+        padding: 1.5rem 1.75rem;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.25rem;
+        transition: opacity .3s;
+    }
+
+        .adim-kart.kilitli {
+            opacity: .55;
+        }
+
+        .adim-kart .uy-panel-baslik {
+            margin-bottom: 1.1rem;
+        }
+
+        .adim-kart.tamam .uy-panel-baslik .no {
+            background: var(--primary);
+            color: #fff;
+        }
+
+    .secim-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: .75rem;
+    }
+
+    .secim-kart {
+        position: relative;
+        margin: 0;
+        cursor: pointer;
+    }
+
+        .secim-kart input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .secim-kart .ic {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            height: 100%;
+            padding: .9rem 1rem;
+            border-radius: 18px;
+            background: var(--surface-low);
+            border: 1.5px solid transparent;
+            transition: .2s;
+        }
+
+        .secim-kart:hover .ic {
+            border-color: var(--primary);
+        }
+
+        .secim-kart input:checked + .ic {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0,104,95,.12);
+        }
+
+        .secim-kart input:focus-visible + .ic {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .secim-kart .ikon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            background: #fff;
+            color: var(--primary);
+            transition: .2s;
+        }
+
+        .secim-kart input:checked + .ic .ikon {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .secim-kart .metin {
+            flex: 1;
+            min-width: 0;
+        }
+
+            .secim-kart .metin strong {
+                display: block;
+                font-size: .92rem;
+                font-weight: 800;
+                color: var(--text);
+            }
+
+            .secim-kart .metin small {
+                display: block;
+                font-size: .75rem;
+                color: var(--text-muted);
+                line-height: 1.4;
+            }
+
+        .secim-kart .fiyat {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: .9rem;
+            white-space: nowrap;
+        }
+
+        .secim-kart .tik {
+            color: var(--primary);
+            opacity: 0;
+            transition: .2s;
+            font-size: 22px;
+        }
+
+        .secim-kart input:checked + .ic .tik {
+            opacity: 1;
+        }
+
+    .secim-avatar {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, rgba(137,245,231,.45), rgba(204,229,255,.6));
+    }
+
+        .secim-avatar .pet-foto-ic .material-symbols-outlined {
+            font-size: 24px;
+        }
+
+    .adim-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        margin-top: .9rem;
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+        .adim-link .material-symbols-outlined {
+            font-size: 18px;
+        }
+
+    .bos-bilgi {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: 1rem;
+        border-radius: 16px;
+        background: var(--surface-low);
+        color: var(--text-muted);
+        font-size: .875rem;
+    }
+
+        .bos-bilgi .material-symbols-outlined {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+    .tarih-serit {
+        display: flex;
+        gap: .5rem;
+        overflow-x: auto;
+        padding-bottom: .5rem;
+        margin-bottom: 1rem;
+        scrollbar-width: thin;
+    }
+
+        .tarih-serit .bos-bilgi {
+            flex: 1;
+        }
+
+    .tarih-cip {
+        flex: 0 0 auto;
+        width: 64px;
+        border: 1.5px solid transparent;
+        background: var(--surface-low);
+        border-radius: 16px;
+        padding: .55rem 0;
+        text-align: center;
+        transition: .2s;
+    }
+
+        .tarih-cip span {
+            display: block;
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .tarih-cip strong {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .tarih-cip:hover:not(:disabled) {
+            border-color: var(--primary);
+        }
+
+        .tarih-cip.active {
+            background: var(--primary);
+            box-shadow: 0 8px 18px rgba(0,104,95,.25);
+        }
+
+            .tarih-cip.active span, .tarih-cip.active strong {
+                color: #fff;
+            }
+
+        .tarih-cip:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+    .saat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+        gap: .5rem;
+    }
+
+    .saat-cip {
+        position: relative;
+        margin: 0;
+        cursor: pointer;
+    }
+
+        .saat-cip input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .saat-cip span {
+            display: block;
+            text-align: center;
+            padding: .6rem 0;
+            border-radius: 12px;
+            background: var(--surface-low);
+            font-weight: 700;
+            font-size: .88rem;
+            border: 1.5px solid transparent;
+            transition: .2s;
+        }
+
+        .saat-cip:hover span {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .saat-cip input:checked + span {
+            background: var(--primary);
+            color: #fff;
+        }
+
+    .ozet-kart {
+        background: #fff;
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .ozet-baslik {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: .5rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .ozet-baslik .material-symbols-outlined {
+            color: var(--primary);
+        }
+
+    .ozet-satir {
+        display: flex;
+        gap: .75rem;
+        align-items: flex-start;
+        padding: .7rem 0;
+        border-bottom: 1px dashed rgba(188,201,198,.6);
+    }
+
+        .ozet-satir .material-symbols-outlined {
+            color: var(--primary);
+            font-size: 20px;
+            margin-top: 2px;
+        }
+
+        .ozet-satir small {
+            display: block;
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--text-muted);
+        }
+
+        .ozet-satir strong {
+            font-size: .92rem;
+            font-weight: 700;
+        }
+
+    .ozet-ucret {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 1rem 0;
+    }
+
+        .ozet-ucret span {
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .ozet-ucret strong {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+    .ozet-not {
+        font-size: .78rem;
+        color: var(--text-muted);
+        margin: .75rem 0 0;
+        text-align: center;
+    }
+
+    /* =========================================
+           RANDEVULARIM
+           ========================================= */
+    .rdv-liste {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .rdv-kart {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+        background: #fff;
+        border-radius: 22px;
+        padding: 1.1rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow .2s;
+    }
+
+        .rdv-kart:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .rdv-kart.gecmis {
+            opacity: .85;
+        }
+
+    .rdv-tarih {
+        width: 80px;
+        flex-shrink: 0;
+        text-align: center;
+        border-radius: 18px;
+        padding: .6rem 0;
+        background: var(--surface-high);
+        color: var(--primary);
+    }
+
+        .rdv-tarih strong {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .rdv-tarih span {
+            display: block;
+            font-size: .68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .rdv-tarih small {
+            display: block;
+            font-size: .82rem;
+            font-weight: 800;
+            margin-top: .15rem;
+            color: var(--text);
+        }
+
+    .rdv-bilgi {
+        flex: 1;
+        min-width: 220px;
+    }
+
+        .rdv-bilgi h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin: 0 0 .35rem;
+        }
+
+    .rdv-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem 1rem;
+        font-size: .82rem;
+        color: var(--text-muted);
+    }
+
+        .rdv-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+        }
+
+        .rdv-meta .material-symbols-outlined {
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+    .rdv-sag {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .4rem;
+    }
+
+    .rdv-ucret {
+        font-weight: 800;
+        font-size: 1.05rem;
+    }
+
+    .rdv-durum {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-size: .75rem;
+        font-weight: 700;
+        padding: .3rem .75rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+        .rdv-durum .material-symbols-outlined {
+            font-size: 16px;
+        }
+
+        .rdv-durum.bekliyor {
+            background: #fff4d6;
+            color: #7a4f01;
+        }
+
+        .rdv-durum.onaylandi {
+            background: rgba(137,245,231,.4);
+            color: #00504a;
+        }
+
+        .rdv-durum.reddedildi {
+            background: #ffdad6;
+            color: #93000a;
+        }
+
+        .rdv-durum.tamamlandi {
+            background: rgba(204,229,255,.6);
+            color: #004b74;
+        }
+
+        .rdv-durum.iptal {
+            background: var(--surface-mid);
+            color: var(--text-muted);
+        }
+
+    @@media (max-width: 575.98px) {
+        .rdv-sag {
+            width: 100%;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+        /* =========================================
+       RANDEVU DETAY / İPTAL
+       ========================================= */
+    .btn-vk-danger-ghost { background: #fdecec; color: #ba1a1a; padding: .55rem 1.25rem; }
+    .btn-vk-danger-ghost:hover { background: #ba1a1a; color: #fff; }
+
+    .rdv-detay-link { display: inline-flex; align-items: center; gap: .1rem; font-size: .8rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+    .rdv-detay-link:hover { text-decoration: underline; color: var(--primary); }
+    .rdv-detay-link .material-symbols-outlined { font-size: 18px; }
+
+    .dt-kart { background: #fff; border-radius: 28px; box-shadow: var(--shadow-sm); overflow: hidden; }
+    .dt-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.5rem 1.75rem; background: linear-gradient(135deg, rgba(137,245,231,.35), rgba(204,229,255,.5)); }
+    .dt-ust .rdv-tarih { background: #fff; box-shadow: var(--shadow-sm); width: 92px; }
+    .dt-ust h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 .4rem; }
+    .dt-govde { padding: 1.5rem 1.75rem 1.75rem; }
+
+    .dt-mesaj { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.25rem; border-radius: 18px; margin-bottom: 1.25rem; font-size: .9rem; }
+    .dt-mesaj strong { display: block; margin-bottom: .1rem; }
+    .dt-mesaj.bekliyor { background: #fff4d6; color: #7a4f01; }
+    .dt-mesaj.onaylandi { background: rgba(137,245,231,.35); color: #00504a; }
+    .dt-mesaj.reddedildi { background: #ffdad6; color: #93000a; }
+    .dt-mesaj.tamamlandi { background: rgba(204,229,255,.55); color: #004b74; }
+    .dt-mesaj.iptal { background: var(--surface-mid); color: var(--text-muted); }
+
+    .dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+    .dt-oge { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem; border-radius: 18px; background: var(--surface-low); }
+    .dt-oge .ikon { position: relative; width: 42px; height: 42px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #fff; color: var(--primary); flex-shrink: 0; }
+    .dt-oge small { display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .dt-oge strong { display: block; font-size: .95rem; font-weight: 800; }
+    .dt-oge .alt { display: block; font-size: .8rem; color: var(--text-muted); }
+
+    /* Durum akışı */
+    .akis { display: flex; align-items: flex-start; margin: 1.75rem 0 .25rem; }
+    .akis-adim { flex: 1; text-align: center; position: relative; }
+    .akis-adim::before { content: ""; position: absolute; top: 19px; left: -50%; width: 100%; height: 3px; background: var(--surface-high); }
+    .akis-adim:first-child::before { display: none; }
+    .akis-adim.tamam::before, .akis-adim.aktif::before { background: var(--primary); }
+    .akis-nokta { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; margin: 0 auto .5rem; display: grid; place-items: center; background: var(--surface-high); color: var(--outline); }
+    .akis-nokta .material-symbols-outlined { font-size: 20px; }
+    .akis-adim.tamam .akis-nokta { background: var(--primary); color: #fff; }
+    .akis-adim.aktif .akis-nokta { background: #fff; color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
+    .akis-adim.hata .akis-nokta { background: #ba1a1a; color: #fff; }
+    .akis-adim.iptal .akis-nokta { background: var(--outline); color: #fff; }
+    .akis-adim .ad { font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+    .akis-adim.tamam .ad, .akis-adim.aktif .ad { color: var(--text); }
+
+    .not-kutu { margin-top: 1.5rem; padding: 1.25rem; border-radius: 18px; background: var(--surface-low); border-left: 4px solid var(--primary); }
+    .not-kutu h3 { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; }
+    .not-kutu p { margin: 0; white-space: pre-line; line-height: 1.7; }
+
+    .dt-yan { background: #fff; border-radius: 24px; padding: 1.5rem; box-shadow: var(--shadow-sm); }
+    .dt-yan .ozet-ucret { margin-top: 0; }
+    .dt-aksiyon { display: grid; gap: .6rem; }
+    .dt-aksiyon .btn-vk { width: 100%; }
+
 </style>
+

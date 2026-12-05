@@ -1,0 +1,83 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@{
+    var matris = (int[][])ViewBag.Matris;
+    int ilkSaat = (int)ViewBag.IlkSaat;
+    int saatSayisi = (int)ViewBag.SaatSayisi;
+    int enBuyuk = (int)ViewBag.EnBuyuk;
+    int toplam = (int)ViewBag.Toplam;
+
+    var gunler = new[] { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+    var gunlerUzun = new[] { "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar" };
+
+    // En yoğun gün-saat
+    int yGun = 0, ySaat = 0;
+    for (int g = 0; g < 7; g++)
+        for (int s = 0; s < saatSayisi; s++)
+            if (matris[g][s] > matris[yGun][ySaat]) { yGun = g; ySaat = s; }
+
+    // 0 = boş, 1..6 = açıktan koyuya
+    int Seviye(int deger) => deger == 0 || enBuyuk == 0 ? 0 : (int)Math.Ceiling(deger * 6.0 / enBuyuk);
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Yoğunluk Haritası</h2>
+            <p>Gün ve saate göre randevu yoğunluğu</p>
+        </div>
+        @if (enBuyuk > 0)
+        {
+            <div class="db-ozet">
+                <strong>@gunlerUzun[yGun] @((ilkSaat + ySaat).ToString("00")):00</strong>
+                en yoğun zaman
+            </div>
+        }
+    </div>
+
+    @if (toplam == 0)
+    {
+        <div class="db-bos"><div><i class="bi bi-grid-3x3"></i>Henüz randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="isi-sar">
+            <div class="isi" style="--saat:@saatSayisi">
+                <span></span>
+                @for (int s = 0; s < saatSayisi; s++)
+                {
+                    <span class="isi-saat">@((ilkSaat + s).ToString("00"))</span>
+                }
+
+                @for (int g = 0; g < 7; g++)
+                {
+                    <span class="isi-gun">@gunler[g]</span>
+                    @for (int s = 0; s < saatSayisi; s++)
+                    {
+                        var deger = matris[g][s];
+                        var saatMetni = (ilkSaat + s).ToString("00");
+                        <span class="isi-hucre s@(Seviye(deger))" data-tip="@gunlerUzun[g] @saatMetni:00 · @deger randevu"></span>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="isi-alt">
+            <span>Toplam @toplam randevu (iptal ve reddedilenler hariç)</span>
+            <span class="isi-olcek">
+                Az
+                <span style="background:#f1f5f9"></span>
+                <span style="background:#ccfbf1"></span>
+                <span style="background:#99f6e4"></span>
+                <span style="background:#5eead4"></span>
+                <span style="background:#2dd4bf"></span>
+                <span style="background:#14b8a6"></span>
+                <span style="background:#0f766e"></span>
+                Çok
+            </span>
+        </div>
+    }
+</div>

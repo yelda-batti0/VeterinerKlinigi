@@ -1,0 +1,129 @@
+﻿@model CreateRandevuDto
+@{
+    var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
+    var gonderMetni = ViewData["GonderMetni"] as string ?? "Randevuyu Oluştur";
+}
+
+<input type="hidden" name="Tarih" id="Tarih" value="" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div asp-validation-summary="All" class="uy-ozet"></div>
+
+        <!-- 1. Dostunuz -->
+        <div class="adim-kart" data-adim="1">
+            <div class="uy-panel-baslik">
+                <span class="no">1</span>
+                <div>
+                    <h2>Dostunuz</h2>
+                    <p>Randevu kimin için?</p>
+                </div>
+            </div>
+            <div class="secim-grid">
+                @foreach (var h in hayvanlar)
+                {
+                    <label class="secim-kart">
+                        <input type="radio" name="EvcilHayvanId" value="@h.EvcilHayvanId" data-ad="@h.Ad"
+                               checked="@(Model.EvcilHayvanId == h.EvcilHayvanId || hayvanlar.Count == 1)" />
+                        <span class="ic">
+                            <span class="secim-avatar">
+                                <span class="pet-foto-ic">
+                                    @if (!string.IsNullOrEmpty(h.FotografUrl))
+                                    {
+                                        <img src="@h.FotografUrl" alt="@h.Ad" />
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined">@HayvanBilgi.Ikon(h.Tur)</span>
+                                    }
+                                </span>
+                            </span>
+                            <span class="metin">
+                                <strong>@h.Ad</strong>
+                                <small>@h.Tur · @HayvanBilgi.Yas(h.DogumTarihi)</small>
+                            </span>
+                            <span class="material-symbols-outlined tik">check_circle</span>
+                        </span>
+                    </label>
+                }
+            </div>
+            <a asp-controller="EvcilHayvan" asp-action="CreateEvcilHayvan" class="adim-link">
+                <span class="material-symbols-outlined">add</span> Yeni dost ekle
+            </a>
+        </div>
+
+        <!-- 2. Klinik -->
+        <div class="adim-kart" data-adim="2">
+            <div class="uy-panel-baslik">
+                <span class="no">2</span>
+                <div>
+                    <h2>Klinik</h2>
+                    <p>Hangi klinikte?</p>
+                </div>
+            </div>
+            <div class="secim-grid" id="klinikListe"></div>
+        </div>
+
+        <!-- 3. Hizmet -->
+        <div class="adim-kart kilitli" data-adim="3">
+            <div class="uy-panel-baslik">
+                <span class="no">3</span>
+                <div>
+                    <h2>Hizmet</h2>
+                    <p>Süre ve ücret kliniğe göre değişir</p>
+                </div>
+            </div>
+            <div class="secim-grid" id="hizmetListe"></div>
+        </div>
+
+        <!-- 4. Hekim -->
+        <div class="adim-kart kilitli" data-adim="4">
+            <div class="uy-panel-baslik">
+                <span class="no">4</span>
+                <div>
+                    <h2>Veteriner Hekim</h2>
+                    <p>Yalnızca bu hizmeti veren hekimler listelenir</p>
+                </div>
+            </div>
+            <div class="secim-grid" id="veterinerListe"></div>
+        </div>
+
+        <!-- 5. Tarih ve saat -->
+        <div class="adim-kart kilitli" data-adim="5">
+            <div class="uy-panel-baslik">
+                <span class="no">5</span>
+                <div>
+                    <h2>Tarih ve Saat</h2>
+                    <p>Hekimin çalışmadığı günler kapalı görünür</p>
+                </div>
+            </div>
+            <div class="tarih-serit" id="tarihListe"></div>
+            <div class="saat-grid" id="saatListe"></div>
+        </div>
+    </div>
+
+    <!-- Özet -->
+    <div class="col-lg-4">
+        <div class="ozet-kart uy-onizleme">
+            <div class="ozet-baslik"><span class="material-symbols-outlined">receipt_long</span> Randevu Özeti</div>
+
+            <div class="ozet-satir"><span class="material-symbols-outlined">pets</span><div><small>Dostunuz</small><strong id="ozetHayvan">—</strong></div></div>
+            <div class="ozet-satir"><span class="material-symbols-outlined">local_hospital</span><div><small>Klinik</small><strong id="ozetKlinik">—</strong></div></div>
+            <div class="ozet-satir"><span class="material-symbols-outlined">medical_services</span><div><small>Hizmet</small><strong id="ozetHizmet">—</strong></div></div>
+            <div class="ozet-satir"><span class="material-symbols-outlined">stethoscope</span><div><small>Hekim</small><strong id="ozetHekim">—</strong></div></div>
+            <div class="ozet-satir"><span class="material-symbols-outlined">calendar_month</span><div><small>Tarih ve Saat</small><strong id="ozetTarih">—</strong></div></div>
+
+            <div class="ozet-ucret">
+                <span>Ücret</span>
+                <strong id="ozetUcret">—</strong>
+            </div>
+
+            <button type="submit" class="btn-vk btn-vk-primary btn-vk-lg w-100" id="randevuGonder" disabled>
+                <span class="material-symbols-outlined">event_available</span> @gonderMetni
+            </button>
+            <p class="ozet-not">Randevunuz <b>"Onay Bekliyor"</b> olarak kaydedilir; hekim onayıyla kesinleşir.</p>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="sihirbazVeri">@Html.Raw(Json.Serialize((object)ViewBag.SihirbazVerisi))</script>

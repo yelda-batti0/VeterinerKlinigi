@@ -44,8 +44,10 @@
                                 <li><hr class="dropdown-divider" /></li>
                             }
 
-                                                        @if (User.IsInRole(Roller.Uye))
+                                                                                    @if (User.IsInRole(Roller.Uye))
                             {
+                                <li><a class="dropdown-item" asp-controller="Randevu" asp-action="CreateRandevu"><span class="material-symbols-outlined me-2" style="font-size:18px">add_circle</span>Randevu Al</a></li>
+                                <li><a class="dropdown-item" asp-controller="Randevu" asp-action="RandevuList"><span class="material-symbols-outlined me-2" style="font-size:18px">event_note</span>Randevularım</a></li>
                                 <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="EvcilHayvanList"><span class="material-symbols-outlined me-2" style="font-size:18px">pets</span>Hayvanlarım</a></li>
                                 <li><hr class="dropdown-divider" /></li>
                             }
@@ -74,8 +76,10 @@
                 <a class="@Aktif("Klinikler")" asp-controller="Default" asp-action="Klinikler">Klinikler</a>
                 <a class="@Aktif("Veterinerler")" asp-controller="Default" asp-action="Veterinerler">Veterinerler</a>
 
-                                @if (User.IsInRole(Roller.Uye))
+                                                @if (User.IsInRole(Roller.Uye))
                 {
+                    <a asp-controller="Randevu" asp-action="CreateRandevu">Randevu Al</a>
+                    <a asp-controller="Randevu" asp-action="RandevuList">Randevularım</a>
                     <a asp-controller="EvcilHayvan" asp-action="EvcilHayvanList">Hayvanlarım</a>
                 }
 

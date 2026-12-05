@@ -1,0 +1,47 @@
+﻿@model CreateRandevuDto
+@{
+    ViewData["Title"] = "Randevu Al";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var onSeciliVeteriner = ViewBag.OnSeciliVeteriner as int?;
+
+    bool geriDonus = Model.HizmetId > 0;
+    string seciliHizmet = geriDonus ? Model.HizmetId.ToString() : "";
+    string seciliVeteriner = Model.VeterinerId > 0 ? Model.VeterinerId.ToString() : (onSeciliVeteriner?.ToString() ?? "");
+    string seciliTarih = geriDonus ? Model.Tarih.ToString("yyyy-MM-dd") : "";
+    string seciliSaat = geriDonus ? Model.Saat.ToString(@"hh\:mm") : "";
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-controller="Randevu" asp-action="RandevuList">Randevularım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Randevu Al</span>
+        </nav>
+        <span class="eyebrow">Online Randevu</span>
+        <h1>Randevu Al</h1>
+        <p>Adımları sırayla tamamlayın; yalnızca hekimin müsait olduğu ve çakışma olmayan saatler listelenir.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <form asp-action="CreateRandevu" method="post" id="randevuForm"
+              data-saat-url="@Url.Action("UygunSaatler", "Randevu")"
+              data-secili-hizmet="@seciliHizmet"
+              data-secili-veteriner="@seciliVeteriner"
+              data-secili-tarih="@seciliTarih"
+              data-secili-saat="@seciliSaat">
+
+            <partial name="_RandevuSihirbaz" model="Model" />
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/randevu-sihirbaz.js" asp-append-version="true"></script>
+}

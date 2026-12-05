@@ -1,0 +1,54 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<ResultRandevuDto>
+@{
+    int toplamBekleyen = (int)ViewBag.ToplamBekleyen;
+    var donus = Url.Action("Index", "Dashboard");
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Onay Bekleyen Randevular</h2>
+            <p>En yakın tarihli @Model.Count / @toplamBekleyen randevu</p>
+        </div>
+        <a asp-controller="AdminRandevu" asp-action="RandevuList" asp-route-durum="Bekliyor" asp-route-siralama="eski" class="db-link">Tümünü gör →</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="db-bos"><div><i class="bi bi-check2-all"></i>Onay bekleyen randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="db-liste">
+            @foreach (var r in Model)
+            {
+                <div class="db-satir">
+                    <div class="ap-tarih-kutu">
+                        <div class="gun"><strong>@r.BaslangicZamani.Day</strong><span>@r.BaslangicZamani.ToString("MMM")</span></div>
+                    </div>
+                    <div class="icerik">
+                        <strong>@r.HizmetAd · @r.BaslangicZamani.ToString("HH:mm")</strong>
+                        <span>@r.EvcilHayvanAd (@r.SahipAdSoyad) · @r.VeterinerAdSoyad</span>
+                    </div>
+                    <div class="ap-islemler">
+                        <form asp-controller="AdminRandevu" asp-action="Onayla" asp-route-id="@r.RandevuId" method="post">
+                            <input type="hidden" name="donus" value="@donus" />
+                            <button type="submit" class="ap-ikon-btn onay" title="Onayla"><i class="bi bi-check-lg"></i></button>
+                        </form>
+                        <form asp-controller="AdminRandevu" asp-action="Reddet" asp-route-id="@r.RandevuId" method="post"
+                              onsubmit="return confirm('Randevu #@r.RandevuId reddedilsin mi?');">
+                            <input type="hidden" name="donus" value="@donus" />
+                            <button type="submit" class="ap-ikon-btn red" title="Reddet"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                        <a asp-controller="AdminRandevu" asp-action="RandevuDetail" asp-route-id="@r.RandevuId" class="ap-ikon-btn" title="Detay"><i class="bi bi-eye"></i></a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

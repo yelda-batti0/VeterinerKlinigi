@@ -1,0 +1,167 @@
+﻿@model ResultRandevuDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    bool degistirilebilir = RandevuBilgi.DegistirilebilirMi(Model.Durum, Model.BaslangicZamani);
+    var sinif = RandevuBilgi.Sinif(Model.Durum);
+
+    // Durum akışı: Oluşturuldu → Hekim Onayı → Muayene
+    string onayAdimi = Model.Durum switch
+    {
+        RandevuDurum.Onaylandi or RandevuDurum.Tamamlandi => "tamam",
+        RandevuDurum.Reddedildi => "hata",
+        RandevuDurum.IptalEdildi => "iptal",
+        _ => "aktif"
+    };
+    string muayeneAdimi = Model.Durum switch
+    {
+        RandevuDurum.Tamamlandi => "tamam",
+        RandevuDurum.Onaylandi => "aktif",
+        _ => ""
+    };
+    string onayIkon = onayAdimi switch { "hata" => "close", "iptal" => "block", "tamam" => "check", _ => "hourglass_top" };
+
+    (string Baslik, string Metin) mesaj = Model.Durum switch
+    {
+        RandevuDurum.Bekliyor => ("Hekim onayı bekleniyor", "Randevunuz alındı. Hekim veya klinik onayladığında durum burada güncellenecek."),
+        RandevuDurum.Onaylandi => ("Randevunuz onaylandı", $"{Model.BaslangicZamani:dd MMMM dddd} saat {Model.BaslangicZamani:HH:mm}'de {Model.KlinikAd}'nde sizi bekliyoruz."),
+        RandevuDurum.Reddedildi => ("Randevunuz reddedildi", "Hekim bu saat için randevunuzu onaylayamadı. Dilerseniz başka bir saat için yeni randevu alabilirsiniz."),
+        RandevuDurum.Tamamlandi => ("Muayene tamamlandı", "Geçmiş olsun! Hekiminizin notu varsa aşağıda görebilirsiniz."),
+        _ => ("Randevu iptal edildi", "Bu randevu iptal edildi; saati başka kullanıcılara açıldı.")
+    };
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-controller="Randevu" asp-action="RandevuList">Randevularım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Randevu #@Model.RandevuId</span>
+        </nav>
+        <span class="eyebrow">Randevu Detayı</span>
+        <h1>@Model.HizmetAd</h1>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="dt-kart">
+                    <div class="dt-ust">
+                        <div class="rdv-tarih">
+                            <strong>@Model.BaslangicZamani.Day</strong>
+                            <span>@Model.BaslangicZamani.ToString("MMM yyyy")</span>
+                            <small>@Model.BaslangicZamani.ToString("HH:mm")</small>
+                        </div>
+                        <div>
+                            <h2>@Model.BaslangicZamani.ToString("dddd") · @Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm")</h2>
+                            <span class="rdv-durum @sinif"><span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>@RandevuBilgi.Metin(Model.Durum)</span>
+                        </div>
+                    </div>
+
+                    <div class="dt-govde">
+                        <div class="dt-mesaj @sinif">
+                            <span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>
+                            <div><strong>@mesaj.Baslik</strong>@mesaj.Metin</div>
+                        </div>
+
+                        <div class="dt-grid">
+                            <div class="dt-oge">
+                                <div class="ikon">
+                                    <span class="pet-foto-ic">
+                                        @if (!string.IsNullOrEmpty(Model.EvcilHayvanFotografUrl))
+                                        {
+                                            <img src="@Model.EvcilHayvanFotografUrl" alt="@Model.EvcilHayvanAd" />
+                                        }
+                                        else
+                                        {
+                                            <span class="material-symbols-outlined">@HayvanBilgi.Ikon(Model.EvcilHayvanTur)</span>
+                                        }
+                                    </span>
+                                </div>
+                                <div><small>Dostunuz</small><strong>@Model.EvcilHayvanAd</strong><span class="alt">@Model.EvcilHayvanTur</span></div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">stethoscope</span></div>
+                                <div><small>Hekim</small><strong>@Model.VeterinerAdSoyad</strong></div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">local_hospital</span></div>
+                                <div><small>Klinik</small><strong>@Model.KlinikAd</strong><span class="alt">@Model.KlinikAdres</span></div>
+                            </div>
+                            <div class="dt-oge">
+                                <div class="ikon"><span class="material-symbols-outlined">medical_services</span></div>
+                                <div><small>Hizmet</small><strong>@Model.HizmetAd</strong><span class="alt">@Model.SureDakika dakika</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Durum akışı -->
+                        <div class="akis">
+                            <div class="akis-adim tamam">
+                                <div class="akis-nokta"><span class="material-symbols-outlined">edit_calendar</span></div>
+                                <span class="ad">Oluşturuldu</span>
+                            </div>
+                            <div class="akis-adim @onayAdimi">
+                                <div class="akis-nokta"><span class="material-symbols-outlined">@onayIkon</span></div>
+                                <span class="ad">Hekim Onayı</span>
+                            </div>
+                            <div class="akis-adim @muayeneAdimi">
+                                <div class="akis-nokta"><span class="material-symbols-outlined">stethoscope</span></div>
+                                <span class="ad">Muayene</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                        {
+                            <div class="not-kutu">
+                                <h3><span class="material-symbols-outlined">clinical_notes</span> Hekim Notu</h3>
+                                <p>@Model.MuayeneNotu</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dt-yan uy-onizleme">
+                    <div class="ozet-ucret">
+                        <span>Ücret</span>
+                        <strong>@RandevuBilgi.Ucret(Model.Ucret) ₺</strong>
+                    </div>
+                    <p class="small text-muted">Oluşturulma: @Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</p>
+
+                    <div class="dt-aksiyon">
+                        @if (degistirilebilir)
+                        {
+                            <a asp-action="UpdateRandevu" asp-route-id="@Model.RandevuId" class="btn-vk btn-vk-primary">
+                                <span class="material-symbols-outlined">edit_calendar</span> Randevuyu Güncelle
+                            </a>
+                            <a asp-action="IptalRandevu" asp-route-id="@Model.RandevuId" class="btn-vk btn-vk-danger-ghost">
+                                <span class="material-symbols-outlined">event_busy</span> Randevuyu İptal Et
+                            </a>
+                        }
+                        else if (Model.Durum == RandevuDurum.Reddedildi || Model.Durum == RandevuDurum.IptalEdildi)
+                        {
+                            <a asp-action="CreateRandevu" asp-route-veterinerId="@Model.VeterinerId" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn-vk btn-vk-primary">
+                                <span class="material-symbols-outlined">add</span> Yeni Randevu Al
+                            </a>
+                        }
+                        <a asp-action="RandevuList" class="btn-vk btn-vk-tonal">
+                            <span class="material-symbols-outlined">arrow_back</span> Randevularım
+                        </a>
+                    </div>
+
+                    @if (degistirilebilir)
+                    {
+                        <p class="ozet-not">Güncellenen randevu yeniden hekim onayına gönderilir.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

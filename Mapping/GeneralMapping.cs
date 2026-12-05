@@ -95,13 +95,18 @@ namespace VeterinerKlinigi.Mapping
             CreateMap<AsiKaydi, DeleteAsiKaydiDto>()
                 .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan != null ? src.EvcilHayvan.Ad : ""));
 
-            // ---------- RANDEVU ----------
             CreateMap<Randevu, ResultRandevuDto>()
-                .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan!.Ad))
-                .ForMember(dest => dest.SahipAdSoyad, opt => opt.MapFrom(src => src.EvcilHayvan!.AppUser!.Ad + " " + src.EvcilHayvan.AppUser.Soyad))
-                .ForMember(dest => dest.HizmetAd, opt => opt.MapFrom(src => src.Hizmet!.Ad))
-                .ForMember(dest => dest.VeterinerAdSoyad, opt => opt.MapFrom(src => "Vet. Hek. " + src.Veteriner!.Ad + " " + src.Veteriner.Soyad))
-                .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Veteriner!.Klinik!.Ad));
+     .ForMember(dest => dest.EvcilHayvanAd, opt => opt.MapFrom(src => src.EvcilHayvan!.Ad))
+     .ForMember(dest => dest.EvcilHayvanTur, opt => opt.MapFrom(src => src.EvcilHayvan!.Tur))
+     .ForMember(dest => dest.EvcilHayvanFotografUrl, opt => opt.MapFrom(src => src.EvcilHayvan!.FotografUrl))
+     .ForMember(dest => dest.SahipAdSoyad, opt => opt.MapFrom(src => src.EvcilHayvan!.AppUser!.Ad + " " + src.EvcilHayvan!.AppUser!.Soyad))
+     .ForMember(dest => dest.HizmetAd, opt => opt.MapFrom(src => src.Hizmet!.Ad))
+     .ForMember(dest => dest.VeterinerAdSoyad, opt => opt.MapFrom(src => "Vet. Hek. " + src.Veteriner!.Ad + " " + src.Veteriner!.Soyad))
+     .ForMember(dest => dest.KlinikId, opt => opt.MapFrom(src => src.Hizmet!.KlinikId))
+     .ForMember(dest => dest.KlinikAd, opt => opt.MapFrom(src => src.Hizmet!.Klinik!.Ad))
+     .ForMember(dest => dest.KlinikAdres, opt => opt.MapFrom(src => src.Hizmet!.Klinik!.Adres))
+     .ForMember(dest => dest.SahipEmail, opt => opt.MapFrom(src => src.EvcilHayvan!.AppUser!.Email))
+     .ForMember(dest => dest.SahipTelefon, opt => opt.MapFrom(src => src.EvcilHayvan!.AppUser!.PhoneNumber));
             CreateMap<Randevu, UpdateRandevuDto>()
                 .ForMember(dest => dest.Tarih, opt => opt.MapFrom(src => src.BaslangicZamani.Date))
                 .ForMember(dest => dest.Saat, opt => opt.MapFrom(src => src.BaslangicZamani.TimeOfDay));

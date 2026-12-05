@@ -1,0 +1,114 @@
+﻿@model ResultRandevuDto
+@{
+    ViewData["Title"] = "Randevu #" + Model.RandevuId;
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    bool gelecekte = Model.BaslangicZamani > DateTime.Now;
+    bool onaylanabilir = Model.Durum == RandevuDurum.Bekliyor && gelecekte;
+    bool degistirilebilir = RandevuBilgi.DegistirilebilirMi(Model.Durum, Model.BaslangicZamani);
+
+    string ikon = Model.Durum switch
+    {
+        RandevuDurum.Bekliyor => "bi-hourglass-split",
+        RandevuDurum.Onaylandi => "bi-check-circle",
+        RandevuDurum.Reddedildi => "bi-x-circle",
+        RandevuDurum.Tamamlandi => "bi-clipboard2-check",
+        _ => "bi-slash-circle"
+    };
+}
+
+<a asp-action="RandevuList" class="ap-back"><i class="bi bi-arrow-left"></i> Randevulara dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-calendar2-check"></i> Randevu #@Model.RandevuId</span>
+        <h1 class="ap-title">@Model.HizmetAd</h1>
+        <p class="ap-desc">
+            @Model.BaslangicZamani.ToString("dd MMMM yyyy, dddd") · @Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm")
+            <span class="ap-durum @RandevuBilgi.Sinif(Model.Durum) ms-2"><i class="bi @ikon"></i>@RandevuBilgi.Metin(Model.Durum)</span>
+        </p>
+    </div>
+</div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <div class="ap-panel">
+            <div class="ap-panel-head">
+                <span class="ap-step"><i class="bi bi-info-lg"></i></span>
+                <div><h2>Randevu Bilgileri</h2><p>Randevu oluşturulurken kaydedilen bilgiler</p></div>
+            </div>
+            <div class="ap-bilgi-grid">
+                <div class="ap-bilgi"><i class="bi bi-calendar-event"></i><div><small>Tarih</small><strong>@Model.BaslangicZamani.ToString("dd MMMM yyyy")</strong><span>@Model.BaslangicZamani.ToString("dddd")</span></div></div>
+                <div class="ap-bilgi"><i class="bi bi-clock"></i><div><small>Saat</small><strong>@Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm")</strong><span>@Model.SureDakika dakika</span></div></div>
+                <div class="ap-bilgi"><i class="bi bi-clipboard2-pulse"></i><div><small>Hizmet</small><strong>@Model.HizmetAd</strong></div></div>
+                <div class="ap-bilgi"><i class="bi bi-cash-coin"></i><div><small>Ücret</small><strong>@RandevuBilgi.Ucret(Model.Ucret) ₺</strong></div></div>
+                <div class="ap-bilgi"><i class="bi bi-person-badge"></i><div><small>Hekim</small><strong>@Model.VeterinerAdSoyad</strong></div></div>
+                <div class="ap-bilgi"><i class="bi bi-hospital"></i><div><small>Klinik</small><strong>@Model.KlinikAd</strong><span>@Model.KlinikAdres</span></div></div>
+            </div>
+        </div>
+
+        <div class="ap-panel">
+            <div class="ap-panel-head">
+                <span class="ap-step"><i class="bi bi-heart"></i></span>
+                <div><h2>Hayvan ve Sahibi</h2><p>İletişim bilgileri</p></div>
+            </div>
+            <div class="ap-bilgi-grid">
+                <div class="ap-bilgi"><i class="bi bi-heart-pulse"></i><div><small>Evcil Hayvan</small><strong>@Model.EvcilHayvanAd</strong><span>@Model.EvcilHayvanTur</span></div></div>
+                <div class="ap-bilgi"><i class="bi bi-person"></i><div><small>Sahibi</small><strong>@Model.SahipAdSoyad</strong></div></div>
+                <div class="ap-bilgi">
+                    <i class="bi bi-envelope"></i>
+                    <div><small>E-posta</small><strong>@if (!string.IsNullOrEmpty(Model.SahipEmail)) { <a href="mailto:@Model.SahipEmail">@Model.SahipEmail</a> } else { <text>—</text> }</strong></div>
+                </div>
+                <div class="ap-bilgi">
+                    <i class="bi bi-telephone"></i>
+                    <div><small>Telefon</small><strong>@if (!string.IsNullOrEmpty(Model.SahipTelefon)) { <a href="tel:@Model.SahipTelefon">@Model.SahipTelefon</a> } else { <text>—</text> }</strong></div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+        {
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step"><i class="bi bi-journal-medical"></i></span>
+                    <div><h2>Muayene Notu</h2><p>Hekim tarafından girildi</p></div>
+                </div>
+                <div class="ap-not">@Model.MuayeneNotu</div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="ap-panel ap-preview">
+            <div class="ap-panel-head">
+                <span class="ap-step"><i class="bi bi-lightning-charge"></i></span>
+                <div><h2>İşlemler</h2><p>Oluşturulma: @Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</p></div>
+            </div>
+
+            <div class="d-grid gap-2">
+                @if (onaylanabilir)
+                {
+                    <form asp-action="Onayla" asp-route-id="@Model.RandevuId" method="post">
+                        <button type="submit" class="ap-btn ap-btn-primary w-100"><i class="bi bi-check2-circle"></i> Onayla</button>
+                    </form>
+                }
+                @if (degistirilebilir)
+                {
+                    <form asp-action="Reddet" asp-route-id="@Model.RandevuId" method="post" onsubmit="return confirm('Bu randevu reddedilsin mi?');">
+                        <button type="submit" class="ap-btn ap-btn-danger-soft w-100"><i class="bi bi-x-circle"></i> Reddet</button>
+                    </form>
+                    <a asp-action="UpdateRandevu" asp-route-id="@Model.RandevuId" class="ap-btn ap-btn-light w-100"><i class="bi bi-pencil-square"></i> Düzenle</a>
+                }
+                <a asp-action="DeleteRandevu" asp-route-id="@Model.RandevuId" class="ap-btn ap-btn-light w-100 text-danger"><i class="bi bi-trash3"></i> Sil</a>
+            </div>
+
+            @if (!degistirilebilir)
+            {
+                <div class="ap-warn">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Bu randevu @RandevuBilgi.Metin(Model.Durum).ToLower() durumda@(gelecekte ? "" : " ve saati geçmiş"); onay, red ve düzenleme yapılamaz.</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

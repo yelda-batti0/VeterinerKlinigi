@@ -1,0 +1,109 @@
+﻿@model List<ResultRandevuDto>
+@{
+    ViewData["Title"] = "Randevularım";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var simdi = DateTime.Now;
+    var yaklasan = Model
+        .Where(r => r.BaslangicZamani >= simdi && (r.Durum == RandevuDurum.Bekliyor || r.Durum == RandevuDurum.Onaylandi))
+        .OrderBy(r => r.BaslangicZamani)
+        .ToList();
+    var yaklasanIdler = yaklasan.Select(r => r.RandevuId).ToHashSet();
+    var gecmis = Model
+        .Where(r => !yaklasanIdler.Contains(r.RandevuId))
+        .OrderByDescending(r => r.BaslangicZamani)
+        .ToList();
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Default" asp-action="Index">Ana Sayfa</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Randevularım</span>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <span class="eyebrow">Üye Paneli</span>
+                <h1>Randevularım</h1>
+                <p>Randevularınızın durumunu buradan takip edin.</p>
+            </div>
+            <a asp-controller="Randevu" asp-action="CreateRandevu" class="btn-vk btn-vk-primary btn-vk-lg">
+                <span class="material-symbols-outlined">add</span>
+                <span>Randevu Al</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        @if (!Model.Any())
+        {
+            <div class="uy-bos">
+                <div class="uy-bos-ikon"><span class="material-symbols-outlined">calendar_month</span></div>
+                <h3>Henüz randevunuz yok</h3>
+                <p>Dostunuz için uygun klinik, hizmet ve hekimi seçerek birkaç adımda randevu alabilirsiniz.</p>
+                <a asp-controller="Randevu" asp-action="CreateRandevu" class="btn-vk btn-vk-primary btn-vk-lg">
+                    <span class="material-symbols-outlined">add</span>
+                    <span>İlk Randevunu Al</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="list-seg mb-4">
+                <button type="button" class="active" data-rdv-sekme="yaklasan">Yaklaşan (@yaklasan.Count)</button>
+                <button type="button" data-rdv-sekme="gecmis">Geçmiş (@gecmis.Count)</button>
+            </div>
+
+            <div data-rdv-panel="yaklasan">
+                @if (!yaklasan.Any())
+                {
+                    <div class="bos-bilgi"><span class="material-symbols-outlined">event_available</span>Yaklaşan randevunuz yok.</div>
+                }
+                else
+                {
+                    <div class="rdv-liste">
+                        @foreach (var r in yaklasan)
+                        {
+                            <partial name="_RandevuKarti" model="r" />
+                        }
+                    </div>
+                }
+            </div>
+
+            <div data-rdv-panel="gecmis" class="d-none">
+                @if (!gecmis.Any())
+                {
+                    <div class="bos-bilgi"><span class="material-symbols-outlined">history</span>Geçmiş randevunuz yok.</div>
+                }
+                else
+                {
+                    <div class="rdv-liste">
+                        @foreach (var r in gecmis)
+                        {
+                            <partial name="_RandevuKarti" model="r" />
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('[data-rdv-sekme]').on('click', function () {
+                var sekme = $(this).data('rdv-sekme');
+                $('[data-rdv-sekme]').removeClass('active');
+                $(this).addClass('active');
+                $('[data-rdv-panel]').addClass('d-none');
+                $('[data-rdv-panel="' + sekme + '"]').removeClass('d-none');
+            });
+        });
+    </script>
+}

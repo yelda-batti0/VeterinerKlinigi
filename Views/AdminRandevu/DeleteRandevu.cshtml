@@ -1,0 +1,55 @@
+﻿@model ResultRandevuDto
+@{
+    ViewData["Title"] = "Randevu Sil";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    bool aktif = RandevuBilgi.DegistirilebilirMi(Model.Durum, Model.BaslangicZamani);
+}
+
+<a asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="ap-back"><i class="bi bi-arrow-left"></i> Randevu detayına dön</a>
+
+<div class="ap-delete">
+    <div class="ap-delete-top">
+        <div class="ap-delete-icon"><i class="bi bi-calendar-x"></i></div>
+        <h1>Randevu #@Model.RandevuId silinsin mi?</h1>
+        <p>Bu işlem geri alınamaz; kayıt veritabanından tamamen silinir.</p>
+    </div>
+
+    <div class="ap-delete-body">
+        <div class="ap-delete-item">
+            <div class="ap-tarih-kutu">
+                <div class="gun"><strong>@Model.BaslangicZamani.Day</strong><span>@Model.BaslangicZamani.ToString("MMM")</span></div>
+            </div>
+            <div style="min-width:0">
+                <h3 class="ap-card-title mb-1">@Model.HizmetAd</h3>
+                <div class="ap-tags">
+                    <span class="ap-tag teal"><i class="bi bi-heart"></i> @Model.EvcilHayvanAd</span>
+                    <span class="ap-tag"><i class="bi bi-person-badge"></i> @Model.VeterinerAdSoyad</span>
+                    <span class="ap-tag"><i class="bi bi-clock"></i> @Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Durum == RandevuDurum.Tamamlandi)
+        {
+            <div class="ap-warn mb-3 mt-0">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Bu randevu <b>tamamlanmış</b>. Silerseniz muayene notu ve randevu geçmişi de kaybolur.</span>
+            </div>
+        }
+        else if (aktif)
+        {
+            <div class="ap-warn mb-3 mt-0">
+                <i class="bi bi-info-circle"></i>
+                <span>Bu randevu hâlâ aktif. Kaydı silmek yerine <b>reddetmek</b>, üyenin durumu görebilmesi açısından daha doğru olabilir.</span>
+            </div>
+        }
+
+        <form asp-action="DeleteRandevu" method="post">
+            <input type="hidden" name="RandevuId" value="@Model.RandevuId" />
+            <div class="ap-delete-actions">
+                <a asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-danger"><i class="bi bi-trash3"></i> Evet, Sil</button>
+            </div>
+        </form>
+    </div>
+</div>

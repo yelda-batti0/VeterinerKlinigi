@@ -1,18 +1,47 @@
-﻿@{
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<AppUser> UserManager
+@{
     ViewData["Title"] = "Dashboard";
     Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var kullanici = await UserManager.GetUserAsync(User);
 }
 
-<div class="card-modern p-4 p-lg-5 text-white border-0"
-     style="background: linear-gradient(135deg, #0f766e 0%, #0e7490 55%, #0284c7 100%);">
-    <h2 class="fw-bold mb-2">Hoş geldiniz</h2>
-    <p class="mb-0 opacity-75">Klinik, hizmet, veteriner ve randevu yönetimine sol menüden ulaşabilirsiniz.</p>
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-grid-1x2"></i> Genel Bakış</span>
+        <h1 class="ap-title">Hoş geldiniz, @kullanici?.Ad 👋</h1>
+        <p class="ap-desc">Kliniklerinizin güncel durumu · @DateTime.Now.ToString("dd MMMM yyyy, dddd")</p>
+    </div>
+    <a asp-controller="AdminRandevu" asp-action="RandevuList" class="ap-btn ap-btn-primary">
+        <i class="bi bi-calendar2-check"></i> Randevuları Yönet
+    </a>
 </div>
 
-<div class="card-modern mt-4">
-    <div class="empty-state">
-        <div class="empty-icon"><i class="bi bi-bar-chart-line"></i></div>
-        <h5 class="fw-bold">İstatistikler burada yer alacak</h5>
-        <p class="mb-0">Dashboard kartları ve grafikleri randevu modülünden sonra eklenecek.</p>
-    </div>
+@await Component.InvokeAsync("_DashboardKpiComponentPartial")
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">@await Component.InvokeAsync("_DashboardTrendComponentPartial")</div>
+    <div class="col-xl-4">@await Component.InvokeAsync("_DashboardDurumComponentPartial")</div>
 </div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">@await Component.InvokeAsync("_DashboardIsiHaritasiComponentPartial")</div>
+    <div class="col-xl-5">@await Component.InvokeAsync("_DashboardHizmetComponentPartial")</div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6 col-xl-4">@await Component.InvokeAsync("_DashboardCiroComponentPartial")</div>
+    <div class="col-lg-6 col-xl-4">@await Component.InvokeAsync("_DashboardTurComponentPartial")</div>
+    <div class="col-xl-4">@await Component.InvokeAsync("_DashboardHekimComponentPartial")</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">@await Component.InvokeAsync("_DashboardBekleyenComponentPartial")</div>
+    <div class="col-xl-5">@await Component.InvokeAsync("_DashboardAsiComponentPartial")</div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

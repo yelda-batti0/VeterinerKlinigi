@@ -1,0 +1,41 @@
+﻿@model List<AsiKaydi>
+@{
+    int gecikmis = (int)ViewBag.Gecikmis;
+    var bugun = DateTime.Today;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Yaklaşan Aşılar</h2>
+            <p>Önümüzdeki 30 gün</p>
+        </div>
+        @if (gecikmis > 0)
+        {
+            <span class="db-delta azalis"><i class="bi bi-exclamation-triangle"></i>@gecikmis gecikmiş doz</span>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="db-bos"><div><i class="bi bi-shield-check"></i>Önümüzdeki 30 günde planlı aşı yok.</div></div>
+    }
+    else
+    {
+        <div class="db-liste">
+            @foreach (var a in Model)
+            {
+                var kalan = (a.SonrakiDozTarihi!.Value.Date - bugun).Days;
+
+                <div class="db-satir">
+                    <span class="db-sira-no"><i class="bi bi-shield-plus"></i></span>
+                    <div class="icerik">
+                        <strong>@a.AsiAdi · @a.EvcilHayvan?.Ad</strong>
+                        <span>@a.EvcilHayvan?.AppUser?.Ad @a.EvcilHayvan?.AppUser?.Soyad · @a.SonrakiDozTarihi.Value.ToString("dd MMMM")</span>
+                    </div>
+                    <span class="db-kalan @(kalan <= 7 ? "yakin" : "")">@(kalan == 0 ? "Bugün" : kalan + " gün")</span>
+                </div>
+            }
+        </div>
+    }
+</div>

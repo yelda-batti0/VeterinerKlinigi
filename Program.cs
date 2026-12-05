@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Context;
 using VeterinerKlinigi.Entities;
+using VeterinerKlinigi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,6 +71,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAutoMapper(typeof(Program));
+
+builder.Services.AddScoped<IRandevuService, RandevuService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

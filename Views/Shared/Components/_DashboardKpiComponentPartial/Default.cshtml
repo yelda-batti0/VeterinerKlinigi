@@ -1,0 +1,77 @@
+﻿@{
+    int buAyRandevu = (int)ViewBag.BuAyRandevu;
+    int gecenAyRandevu = (int)ViewBag.GecenAyRandevu;
+    int bugunRandevu = (int)ViewBag.BugunRandevu;
+    int bekleyen = (int)ViewBag.Bekleyen;
+    decimal buAyCiro = (decimal)ViewBag.BuAyCiro;
+    decimal gecenAyCiro = (decimal)ViewBag.GecenAyCiro;
+    int uyeSayisi = (int)ViewBag.UyeSayisi;
+    int hayvanSayisi = (int)ViewBag.HayvanSayisi;
+
+    var randevuDegisim = Degisim(buAyRandevu, gecenAyRandevu);
+    var ciroDegisim = Degisim(buAyCiro, gecenAyCiro);
+}
+
+@functions {
+    // Geçen aya göre değişim: renk + ok ikonu + yazı (renk tek başına anlam taşımaz)
+    (string Sinif, string Ikon, string Metin) Degisim(decimal simdi, decimal once)
+    {
+        if (once == 0)
+            return simdi == 0 ? ("notr", "bi-dash", "Değişim yok") : ("artis", "bi-arrow-up-right", "Geçen ay veri yok");
+
+        var oran = (simdi - once) / once * 100;
+        if (Math.Abs(oran) < 0.5m) return ("notr", "bi-dash", "Geçen ayla aynı");
+        return oran > 0
+            ? ("artis", "bi-arrow-up-right", $"%{oran:0} artış")
+            : ("azalis", "bi-arrow-down-right", $"%{Math.Abs(oran):0} düşüş");
+    }
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="db-kpi">
+            <div class="db-kpi-ust"><div class="ap-stat-icon teal"><i class="bi bi-calendar2-week"></i></div><span>Bu Ay Randevu</span></div>
+            <div class="db-kpi-deger">@buAyRandevu</div>
+            <div class="db-kpi-alt">
+                <span class="db-delta @randevuDegisim.Sinif"><i class="bi @randevuDegisim.Ikon"></i>@randevuDegisim.Metin</span>
+                <span>Bugün: <b>@bugunRandevu</b></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="db-kpi">
+            <div class="db-kpi-ust"><div class="ap-stat-icon purple"><i class="bi bi-hourglass-split"></i></div><span>Onay Bekleyen</span></div>
+            <div class="db-kpi-deger">@bekleyen</div>
+            <div class="db-kpi-alt">
+                @if (bekleyen > 0)
+                {
+                    <span class="db-delta azalis"><i class="bi bi-exclamation-circle"></i>İlgilenilmeli</span>
+                }
+                else
+                {
+                    <span class="db-delta artis"><i class="bi bi-check2"></i>Hepsi yanıtlandı</span>
+                }
+                <a asp-controller="AdminRandevu" asp-action="RandevuList" asp-route-durum="Bekliyor">İncele →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="db-kpi">
+            <div class="db-kpi-ust"><div class="ap-stat-icon blue"><i class="bi bi-people"></i></div><span>Kayıtlı Üye</span></div>
+            <div class="db-kpi-deger">@uyeSayisi</div>
+            <div class="db-kpi-alt">
+                <span class="db-delta notr"><i class="bi bi-heart"></i>@hayvanSayisi evcil hayvan</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="db-kpi">
+            <div class="db-kpi-ust"><div class="ap-stat-icon green"><i class="bi bi-cash-coin"></i></div><span>Bu Ay Ciro</span></div>
+            <div class="db-kpi-deger">@RandevuBilgi.Ucret(buAyCiro) ₺</div>
+            <div class="db-kpi-alt">
+                <span class="db-delta @ciroDegisim.Sinif"><i class="bi @ciroDegisim.Ikon"></i>@ciroDegisim.Metin</span>
+                <span>Tamamlananlar</span>
+            </div>
+        </div>
+    </div>
+</div>

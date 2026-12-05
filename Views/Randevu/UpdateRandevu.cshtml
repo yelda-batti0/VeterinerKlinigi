@@ -1,0 +1,53 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model UpdateRandevuDto
+@{
+    ViewData["Title"] = "Randevuyu Güncelle";
+    ViewData["GonderMetni"] = "Değişiklikleri Kaydet";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+
+    var mevcut = (ResultRandevuDto)ViewBag.Randevu;
+    var sihirbazModeli = new CreateRandevuDto { EvcilHayvanId = Model.EvcilHayvanId };
+}
+
+<section class="page-hero">
+    <div class="hero-glow g1"></div>
+    <div class="site-px position-relative">
+        <nav class="breadcrumb-vk">
+            <a asp-controller="Randevu" asp-action="RandevuList">Randevularım</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <a asp-controller="Randevu" asp-action="RandevuDetail" asp-route-id="@mevcut.RandevuId">@mevcut.HizmetAd</a>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <span>Güncelle</span>
+        </nav>
+        <span class="eyebrow">Randevu Güncelleme</span>
+        <h1>Randevuyu Güncelle</h1>
+        <p>
+            Mevcut randevu: <b>@mevcut.BaslangicZamani.ToString("dd MMMM yyyy, dddd HH:mm")</b> · @mevcut.VeterinerAdSoyad.
+            Kaydettiğinizde randevu tekrar <b>hekim onayına</b> gönderilir.
+        </p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="site-px">
+        <form asp-action="UpdateRandevu" method="post" id="randevuForm"
+              data-saat-url="@Url.Action("UygunSaatler", "Randevu")"
+              data-haric-randevu="@Model.RandevuId"
+              data-secili-hizmet="@Model.HizmetId"
+              data-secili-veteriner="@Model.VeterinerId"
+              data-secili-tarih="@Model.Tarih.ToString("yyyy-MM-dd")"
+              data-secili-saat="@Model.Saat.ToString(@"hh\:mm")">
+
+            <input type="hidden" asp-for="RandevuId" />
+            <partial name="_RandevuSihirbaz" model="sihirbazModeli" />
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/randevu-sihirbaz.js" asp-append-version="true"></script>
+}

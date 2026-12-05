@@ -21,7 +21,7 @@
 
         <div class="sidebar-section">Personel & Randevu</div>
         <a class="nav-link @(aktif == "Veteriner" ? "active" : "")" asp-controller="Veteriner" asp-action="VeterinerList"><i class="bi bi-person-badge"></i>Veterinerler</a>
-        <a class="nav-link @(aktif == "Randevu" ? "active" : "")" asp-controller="Randevu" asp-action="RandevuList"><i class="bi bi-calendar2-check"></i>Randevular</a>
+        <a class="nav-link @(aktif == "AdminRandevu" ? "active" : "")" asp-controller="AdminRandevu" asp-action="RandevuList"><i class="bi bi-calendar2-check"></i>Randevular</a>
 
         <div class="sidebar-footer">
             <a class="nav-link" asp-controller="Default" asp-action="Index" target="_blank"><i class="bi bi-box-arrow-up-right"></i>Siteyi Görüntüle</a>

@@ -14,14 +14,21 @@ namespace VeterinerKlinigi.Dtos.RandevuDtos
         public DateTime OlusturulmaTarihi { get; set; }
 
         public int EvcilHayvanId { get; set; }
-        public string EvcilHayvanAd { get; set; } = string.Empty;
-        public string SahipAdSoyad { get; set; } = string.Empty;
+        public string EvcilHayvanAd { get; set; } = "";
+        public string EvcilHayvanTur { get; set; } = "";
+        public string? EvcilHayvanFotografUrl { get; set; }
+        public string SahipAdSoyad { get; set; } = "";
+        public string? SahipEmail { get; set; }
+        public string? SahipTelefon { get; set; }
 
         public int HizmetId { get; set; }
-        public string HizmetAd { get; set; } = string.Empty;
+        public string HizmetAd { get; set; } = "";
 
         public int VeterinerId { get; set; }
-        public string VeterinerAdSoyad { get; set; } = string.Empty;
-        public string KlinikAd { get; set; } = string.Empty;
+        public string VeterinerAdSoyad { get; set; } = "";
+
+        public int KlinikId { get; set; }
+        public string KlinikAd { get; set; } = "";
+        public string KlinikAdres { get; set; } = "";
     }
 }

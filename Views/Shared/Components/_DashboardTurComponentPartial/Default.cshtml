@@ -1,0 +1,37 @@
+﻿@{
+    var dilimler = (List<(string Ad, int Sayi, string Renk)>)ViewBag.Dilimler;
+    int toplam = (int)ViewBag.Toplam;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Hayvan Türleri</h2>
+            <p>Kayıtlı @toplam evcil hayvanın dağılımı</p>
+        </div>
+    </div>
+
+    @if (toplam == 0)
+    {
+        <div class="db-bos"><div><i class="bi bi-heart"></i>Henüz kayıtlı hayvan yok.</div></div>
+    }
+    else
+    {
+        <div class="db-halka-sar">
+            <div class="db-halka" style="width:160px;height:160px">
+                <canvas data-grafik="pasta" data-veri="@ViewBag.Veri" aria-label="Evcil hayvan türleri"></canvas>
+            </div>
+            <ul class="db-legend">
+                @foreach (var d in dilimler)
+                {
+                    <li>
+                        <span class="renk" style="background:@d.Renk"></span>
+                        <span class="ad">@d.Ad</span>
+                        <span class="deger">@d.Sayi</span>
+                        <span class="yuzde">%@(Math.Round(d.Sayi * 100.0 / toplam))</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</div>

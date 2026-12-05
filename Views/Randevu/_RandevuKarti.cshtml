@@ -1,0 +1,33 @@
+﻿@model ResultRandevuDto
+@{
+    bool gecmis = !(Model.BaslangicZamani >= DateTime.Now
+                    && (Model.Durum == RandevuDurum.Bekliyor || Model.Durum == RandevuDurum.Onaylandi));
+}
+
+<div class="rdv-kart @(gecmis ? "gecmis" : "")">
+    <div class="rdv-tarih">
+        <strong>@Model.BaslangicZamani.Day</strong>
+        <span>@Model.BaslangicZamani.ToString("MMM yyyy")</span>
+        <small>@Model.BaslangicZamani.ToString("HH:mm")</small>
+    </div>
+
+    <div class="rdv-bilgi">
+        <h3>@Model.HizmetAd</h3>
+        <div class="rdv-meta">
+            <span><span class="material-symbols-outlined">pets</span>@Model.EvcilHayvanAd</span>
+            <span><span class="material-symbols-outlined">stethoscope</span>@Model.VeterinerAdSoyad</span>
+            <span><span class="material-symbols-outlined">local_hospital</span>@Model.KlinikAd</span>
+            <span><span class="material-symbols-outlined">schedule</span>@Model.BaslangicZamani.ToString("dddd") · @Model.BaslangicZamani.ToString("HH:mm") – @Model.BitisZamani.ToString("HH:mm") (@Model.SureDakika dk)</span>
+        </div>
+    </div>
+
+    <div class="rdv-sag">
+        <span class="rdv-durum @RandevuBilgi.Sinif(Model.Durum)">
+            <span class="material-symbols-outlined">@RandevuBilgi.Ikon(Model.Durum)</span>@RandevuBilgi.Metin(Model.Durum)
+        </span>
+        <span class="rdv-ucret">@RandevuBilgi.Ucret(Model.Ucret) ₺</span>
+        <a asp-controller="Randevu" asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="rdv-detay-link">
+            Detay <span class="material-symbols-outlined">chevron_right</span>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,27 @@
+﻿@{
+    decimal toplam = (decimal)ViewBag.Toplam;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Aylık Ciro</h2>
+            <p>Son 6 ay · tamamlanan randevular</p>
+        </div>
+        <div class="db-ozet">
+            <strong>@RandevuBilgi.Ucret(toplam) ₺</strong>
+            6 aylık toplam
+        </div>
+    </div>
+
+    @if (toplam == 0)
+    {
+        <div class="db-bos"><div><i class="bi bi-cash-stack"></i>Henüz tamamlanan randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="db-grafik kisa">
+            <canvas data-grafik="sutun" data-veri="@ViewBag.Veri" aria-label="Son 6 ayın cirosu"></canvas>
+        </div>
+    }
+</div>

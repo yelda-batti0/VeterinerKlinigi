@@ -4,26 +4,26 @@ namespace VeterinerKlinigi.Dtos.RandevuDtos
 {
     public class CreateRandevuDto
     {
-        [Required(ErrorMessage = "Evcil hayvan seçimi zorunludur.")]
         [Display(Name = "Evcil Hayvan")]
+        [Range(1, int.MaxValue, ErrorMessage = "Lütfen bir evcil hayvan seçin.")]
         public int EvcilHayvanId { get; set; }
 
-        [Required(ErrorMessage = "Hizmet seçimi zorunludur.")]
         [Display(Name = "Hizmet")]
+        [Range(1, int.MaxValue, ErrorMessage = "Lütfen bir hizmet seçin.")]
         public int HizmetId { get; set; }
 
-        [Required(ErrorMessage = "Veteriner seçimi zorunludur.")]
-        [Display(Name = "Veteriner")]
+        [Display(Name = "Veteriner Hekim")]
+        [Range(1, int.MaxValue, ErrorMessage = "Lütfen bir veteriner hekim seçin.")]
         public int VeterinerId { get; set; }
 
-        [Required(ErrorMessage = "Tarih zorunludur.")]
-        [DataType(DataType.Date)]
         [Display(Name = "Tarih")]
+        [Required(ErrorMessage = "Lütfen bir tarih seçin.")]
+        [DataType(DataType.Date)]
         public DateTime Tarih { get; set; } = DateTime.Today.AddDays(1);
 
-        [Required(ErrorMessage = "Saat zorunludur.")]
-        [DataType(DataType.Time)]
         [Display(Name = "Saat")]
+        [Required(ErrorMessage = "Lütfen bir saat seçin.")]
+        [DataType(DataType.Time)]
         public TimeSpan Saat { get; set; }
     }
 }

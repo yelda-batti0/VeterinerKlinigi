@@ -1,0 +1,28 @@
+﻿@{
+    int toplam = (int)ViewBag.Toplam;
+    double ortalama = (double)ViewBag.Ortalama;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Randevu Trendi</h2>
+            <p>Son 30 gün · günlük randevu sayısı (iptaller hariç)</p>
+        </div>
+        <div class="db-ozet">
+            <strong>@toplam</strong>
+            günde ort. @ortalama.ToString("0.#")
+        </div>
+    </div>
+
+    @if (toplam == 0)
+    {
+        <div class="db-bos"><div><i class="bi bi-graph-up"></i>Son 30 günde randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="db-grafik">
+            <canvas data-grafik="cizgi" data-veri="@ViewBag.Veri" aria-label="Son 30 günün randevu trendi"></canvas>
+        </div>
+    }
+</div>

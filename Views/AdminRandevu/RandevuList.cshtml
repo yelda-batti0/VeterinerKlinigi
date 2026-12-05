@@ -1,0 +1,277 @@
+﻿@model List<ResultRandevuDto>
+@{
+    ViewData["Title"] = "Randevular";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var f = (RandevuFiltreDto)ViewBag.Filtre;
+    var durumSayilari = (Dictionary<RandevuDurum, int>)ViewBag.DurumSayilari;
+    var klinikler = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Klinikler;
+    var veterinerler = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Veterinerler;
+
+    int toplam = (int)ViewBag.Toplam;
+    int sayfa = (int)ViewBag.Sayfa;
+    int sayfaSayisi = (int)ViewBag.SayfaSayisi;
+    string donus = Context.Request.Path + Context.Request.QueryString;
+
+    // Mevcut filtreleri koruyarak yeni adres üretir
+    string Adres(RandevuDurum? durum, int sayfaNo, string siralama) => Url.Action("RandevuList", new
+    {
+        durum,
+        klinikId = f.KlinikId,
+        veterinerId = f.VeterinerId,
+        baslangic = f.Baslangic?.ToString("yyyy-MM-dd"),
+        bitis = f.Bitis?.ToString("yyyy-MM-dd"),
+        arama = f.Arama,
+        siralama,
+        sayfa = sayfaNo
+    })!;
+
+    var sekmeler = new (RandevuDurum? Durum, string Ad)[]
+    {
+        (null, "Tümü"),
+        (RandevuDurum.Bekliyor, "Onay Bekleyen"),
+        (RandevuDurum.Onaylandi, "Onaylı"),
+        (RandevuDurum.Tamamlandi, "Tamamlanan"),
+        (RandevuDurum.Reddedildi, "Reddedilen"),
+        (RandevuDurum.IptalEdildi, "İptal")
+    };
+
+    string DurumIkon(RandevuDurum d) => d switch
+    {
+        RandevuDurum.Bekliyor => "bi-hourglass-split",
+        RandevuDurum.Onaylandi => "bi-check-circle",
+        RandevuDurum.Reddedildi => "bi-x-circle",
+        RandevuDurum.Tamamlandi => "bi-clipboard2-check",
+        _ => "bi-slash-circle"
+    };
+
+    int ilkKayit = toplam == 0 ? 0 : (sayfa - 1) * f.SayfaBoyutu + 1;
+    int sonKayit = Math.Min(sayfa * f.SayfaBoyutu, toplam);
+}
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-calendar2-check"></i> Randevu Yönetimi</span>
+        <h1 class="ap-title">Randevular</h1>
+        <p class="ap-desc">Randevuları filtreleyin, onaylayın veya reddedin.</p>
+    </div>
+</div>
+
+<!-- İstatistikler -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon teal"><i class="bi bi-calendar2-week"></i></div>
+            <div><span class="ap-stat-label">Toplam Randevu</span><span class="ap-stat-value">@ViewBag.ToplamRandevu</span></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="RandevuList" asp-route-durum="Bekliyor" class="text-decoration-none">
+            <div class="ap-stat">
+                <div class="ap-stat-icon purple"><i class="bi bi-hourglass-split"></i></div>
+                <div><span class="ap-stat-label">Onay Bekleyen</span><span class="ap-stat-value">@ViewBag.BekleyenSayi</span></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="RandevuList" asp-route-baslangic="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-bitis="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-siralama="eski" class="text-decoration-none">
+            <div class="ap-stat">
+                <div class="ap-stat-icon blue"><i class="bi bi-calendar-day"></i></div>
+                <div><span class="ap-stat-label">Bugünkü Randevular</span><span class="ap-stat-value">@ViewBag.BugunSayi</span></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ap-stat">
+            <div class="ap-stat-icon green"><i class="bi bi-cash-coin"></i></div>
+            <div><span class="ap-stat-label">Tamamlanan Ciro</span><span class="ap-stat-value">@RandevuBilgi.Ucret((decimal)ViewBag.Ciro) ₺</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Durum sekmeleri -->
+<div class="ap-sekmeler">
+    @foreach (var s in sekmeler)
+    {
+        int sayi = s.Durum.HasValue ? (durumSayilari.TryGetValue(s.Durum.Value, out var n) ? n : 0) : durumSayilari.Values.Sum();
+        <a href="@Adres(s.Durum, 1, f.Siralama)" class="ap-sekme @(f.Durum == s.Durum ? "active" : "")">@s.Ad <b>@sayi</b></a>
+    }
+</div>
+
+<!-- Filtreler (GET: adres çubuğunda kalır, sayfa yenilense de korunur) -->
+<form method="get" asp-action="RandevuList" class="ap-filtre">
+    @if (f.Durum.HasValue)
+    {
+        <input type="hidden" name="durum" value="@f.Durum" />
+    }
+    <input type="hidden" name="siralama" value="@f.Siralama" />
+
+    <div class="genis">
+        <label for="arama">Arama</label>
+        <input type="text" id="arama" name="arama" value="@f.Arama" placeholder="Hayvan, sahip, e-posta, hizmet, hekim..." />
+    </div>
+    <div>
+        <label for="klinikId">Klinik</label>
+        <select id="klinikId" name="klinikId">
+            <option value="">Tümü</option>
+            @foreach (var k in klinikler)
+            {
+                <option value="@k.Value" selected="@(k.Value == f.KlinikId?.ToString())">@k.Text</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="veterinerId">Hekim</label>
+        <select id="veterinerId" name="veterinerId">
+            <option value="">Tümü</option>
+            @foreach (var v in veterinerler)
+            {
+                <option value="@v.Value" selected="@(v.Value == f.VeterinerId?.ToString())">@v.Text</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="baslangic">Başlangıç</label>
+        <input type="date" id="baslangic" name="baslangic" value="@f.Baslangic?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label for="bitis">Bitiş</label>
+        <input type="date" id="bitis" name="bitis" value="@f.Bitis?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="ap-filtre-butonlar">
+        <button type="submit" class="ap-btn ap-btn-primary"><i class="bi bi-funnel"></i> Filtrele</button>
+        <a asp-action="RandevuList" class="ap-btn ap-btn-light" title="Filtreleri temizle"><i class="bi bi-x-lg"></i></a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="ap-empty">
+        <div class="ap-empty-icon"><i class="bi bi-calendar-x"></i></div>
+        <h3>Randevu bulunamadı</h3>
+        <p>Seçtiğiniz filtrelere uyan randevu yok.</p>
+        <a asp-action="RandevuList" class="ap-btn ap-btn-light"><i class="bi bi-arrow-counterclockwise"></i> Filtreleri Temizle</a>
+    </div>
+}
+else
+{
+    <div class="ap-tablo-kart">
+        <div class="ap-tablo-sar">
+            <table class="ap-tablo">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hayvan / Sahip</th>
+                        <th>Hizmet / Klinik</th>
+                        <th>Hekim</th>
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        bool gelecekte = r.BaslangicZamani > DateTime.Now;
+                        bool onaylanabilir = r.Durum == RandevuDurum.Bekliyor && gelecekte;
+                        bool degistirilebilir = RandevuBilgi.DegistirilebilirMi(r.Durum, r.BaslangicZamani);
+
+                        <tr>
+                            <td>
+                                <div class="ap-tarih-kutu">
+                                    <div class="gun"><strong>@r.BaslangicZamani.Day</strong><span>@r.BaslangicZamani.ToString("MMM")</span></div>
+                                    <div>
+                                        <span class="ap-hucre-ana">@r.BaslangicZamani.ToString("HH:mm") – @r.BitisZamani.ToString("HH:mm")</span>
+                                        <span class="ap-hucre-alt">@r.BaslangicZamani.ToString("dddd, yyyy")</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="ap-hucre-ana">@r.EvcilHayvanAd <small class="text-muted fw-normal">(@r.EvcilHayvanTur)</small></span>
+                                <span class="ap-hucre-alt">@r.SahipAdSoyad</span>
+                            </td>
+                            <td>
+                                <span class="ap-hucre-ana">@r.HizmetAd</span>
+                                <span class="ap-hucre-alt">@r.KlinikAd</span>
+                            </td>
+                            <td><span class="ap-hucre-ana fw-semibold">@r.VeterinerAdSoyad</span></td>
+                            <td><b>@RandevuBilgi.Ucret(r.Ucret) ₺</b></td>
+                            <td>
+                                <span class="ap-durum @RandevuBilgi.Sinif(r.Durum)"><i class="bi @DurumIkon(r.Durum)"></i>@RandevuBilgi.Metin(r.Durum)</span>
+                            </td>
+                            <td>
+                                <div class="ap-islemler">
+                                    @if (onaylanabilir)
+                                    {
+                                        <form asp-action="Onayla" asp-route-id="@r.RandevuId" method="post">
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            <button type="submit" class="ap-ikon-btn onay" title="Onayla"><i class="bi bi-check-lg"></i></button>
+                                        </form>
+                                    }
+                                    @if (degistirilebilir)
+                                    {
+                                        <form asp-action="Reddet" asp-route-id="@r.RandevuId" method="post"
+                                              onsubmit="return confirm('Randevu #@r.RandevuId reddedilsin mi?');">
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            <button type="submit" class="ap-ikon-btn red" title="Reddet"><i class="bi bi-x-lg"></i></button>
+                                        </form>
+                                    }
+                                    <a asp-action="RandevuDetail" asp-route-id="@r.RandevuId" class="ap-ikon-btn" title="Detay"><i class="bi bi-eye"></i></a>
+                                    @if (degistirilebilir)
+                                    {
+                                        <a asp-action="UpdateRandevu" asp-route-id="@r.RandevuId" class="ap-ikon-btn" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                    }
+                                    <a asp-action="DeleteRandevu" asp-route-id="@r.RandevuId" class="ap-ikon-btn" title="Sil"><i class="bi bi-trash3"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ap-tablo-alt">
+            <span>
+                <b>@ilkKayit–@sonKayit</b> / @toplam kayıt ·
+                Sıralama:
+                <a href="@Adres(f.Durum, 1, "yeni")" class="@(f.Siralama != "eski" ? "secili" : "")">En yeni</a> /
+                <a href="@Adres(f.Durum, 1, "eski")" class="@(f.Siralama == "eski" ? "secili" : "")">En eski</a>
+            </span>
+
+            @if (sayfaSayisi > 1)
+            {
+                <div class="ap-sayfalar">
+                    @if (sayfa > 1)
+                    {
+                        <a href="@Adres(f.Durum, sayfa - 1, f.Siralama)" title="Önceki"><i class="bi bi-chevron-left"></i></a>
+                    }
+                    else
+                    {
+                        <span class="pasif"><i class="bi bi-chevron-left"></i></span>
+                    }
+
+                    @for (int i = Math.Max(1, sayfa - 2); i <= Math.Min(sayfaSayisi, sayfa + 2); i++)
+                    {
+                        if (i == sayfa)
+                        {
+                            <span class="aktif">@i</span>
+                        }
+                        else
+                        {
+                            <a href="@Adres(f.Durum, i, f.Siralama)">@i</a>
+                        }
+                    }
+
+                    @if (sayfa < sayfaSayisi)
+                    {
+                        <a href="@Adres(f.Durum, sayfa + 1, f.Siralama)" title="Sonraki"><i class="bi bi-chevron-right"></i></a>
+                    }
+                    else
+                    {
+                        <span class="pasif"><i class="bi bi-chevron-right"></i></span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

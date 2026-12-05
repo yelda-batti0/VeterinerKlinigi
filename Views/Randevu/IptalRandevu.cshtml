@@ -1,0 +1,38 @@
+﻿@model ResultRandevuDto
+@{
+    ViewData["Title"] = "Randevuyu İptal Et";
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+<section class="section">
+    <div class="site-px">
+        <div class="uy-sil">
+            <div class="uy-sil-ust">
+                <div class="uy-sil-ikon"><span class="material-symbols-outlined">event_busy</span></div>
+                <h1>Randevuyu iptal etmek istiyor musunuz?</h1>
+                <p class="text-muted mb-0">İptal edilen randevu geri alınamaz; saati başka kullanıcılara açılır.</p>
+            </div>
+
+            <div class="uy-sil-govde">
+                <div class="uy-sil-hayvan">
+                    <div class="rdv-tarih" style="width:72px">
+                        <strong>@Model.BaslangicZamani.Day</strong>
+                        <span>@Model.BaslangicZamani.ToString("MMM")</span>
+                        <small>@Model.BaslangicZamani.ToString("HH:mm")</small>
+                    </div>
+                    <div>
+                        <strong class="d-block fs-5">@Model.HizmetAd</strong>
+                        <span class="text-muted small">@Model.EvcilHayvanAd · @Model.VeterinerAdSoyad · @Model.KlinikAd</span>
+                    </div>
+                </div>
+
+                <form asp-action="IptalRandevu" asp-route-id="@Model.RandevuId" method="post" class="d-flex gap-2">
+                    <a asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="btn-vk btn-vk-tonal flex-fill">Vazgeç</a>
+                    <button type="submit" class="btn-vk btn-vk-danger flex-fill">
+                        <span class="material-symbols-outlined">event_busy</span> Evet, İptal Et
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

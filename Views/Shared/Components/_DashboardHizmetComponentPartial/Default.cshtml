@@ -1,0 +1,23 @@
+﻿@{
+    int toplam = (int)ViewBag.Toplam;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>Popüler Hizmetler</h2>
+            <p>En çok randevu alınan 6 hizmet</p>
+        </div>
+    </div>
+
+    @if (toplam == 0)
+    {
+        <div class="db-bos"><div><i class="bi bi-bar-chart"></i>Henüz randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="db-grafik">
+            <canvas data-grafik="yatay" data-veri="@ViewBag.Veri" aria-label="En popüler hizmetler"></canvas>
+        </div>
+    }
+</div>

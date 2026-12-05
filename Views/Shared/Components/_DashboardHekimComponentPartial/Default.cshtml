@@ -1,0 +1,39 @@
+﻿@{
+    var hekimler = (List<(string AdSoyad, string Klinik, int Sayi, int Tamamlanan)>)ViewBag.Hekimler;
+    int enBuyuk = hekimler.Any() ? hekimler.Max(h => h.Sayi) : 1;
+}
+
+<div class="db-kart">
+    <div class="db-ust">
+        <div>
+            <h2>En Yoğun Hekimler</h2>
+            <p>Onaylı ve tamamlanan randevulara göre</p>
+        </div>
+        <a asp-controller="Veteriner" asp-action="VeterinerList" class="db-link">Tümü →</a>
+    </div>
+
+    @if (!hekimler.Any())
+    {
+        <div class="db-bos"><div><i class="bi bi-person-badge"></i>Henüz onaylı randevu yok.</div></div>
+    }
+    else
+    {
+        <div class="db-liste">
+            @for (int i = 0; i < hekimler.Count; i++)
+            {
+                var h = hekimler[i];
+                var yuzde = (h.Sayi * 100.0 / enBuyuk).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+
+                <div class="db-satir">
+                    <span class="db-sira-no @(i == 0 ? "ilk" : "")">@(i + 1)</span>
+                    <div class="icerik">
+                        <strong>Vet. Hek. @h.AdSoyad</strong>
+                        <span>@h.Klinik</span>
+                        <div class="db-cubuk"><span style="width:@yuzde%"></span></div>
+                    </div>
+                    <div class="db-sayi">@h.Sayi<small>@h.Tamamlanan tamamlandı</small></div>
+                </div>
+            }
+        </div>
+    }
+</div>

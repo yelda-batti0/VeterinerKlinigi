@@ -1,0 +1,125 @@
+﻿@model UpdateRandevuDto
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var mevcut = (ResultRandevuDto)ViewBag.Randevu;
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+}
+
+<a asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="ap-back"><i class="bi bi-arrow-left"></i> Randevu detayına dön</a>
+
+<div class="ap-head">
+    <div>
+        <span class="ap-eyebrow"><i class="bi bi-pencil-square"></i> Randevu #@Model.RandevuId</span>
+        <h1 class="ap-title">Randevuyu Düzenle</h1>
+        <p class="ap-desc">Mevcut: <b>@mevcut.BaslangicZamani.ToString("dd MMMM yyyy, dddd HH:mm")</b> · @mevcut.VeterinerAdSoyad · @mevcut.KlinikAd</p>
+    </div>
+</div>
+
+<form asp-action="UpdateRandevu" method="post" id="adminRandevuForm"
+      data-saat-url="@Url.Action("UygunSaatler", "AdminRandevu")"
+      data-randevu-id="@Model.RandevuId"
+      data-secili-veteriner="@Model.VeterinerId"
+      data-secili-saat="@Model.Saat.ToString(@"hh\:mm")">
+
+    <input type="hidden" asp-for="RandevuId" />
+    <input type="hidden" asp-for="EvcilHayvanId" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div asp-validation-summary="All" class="ap-summary"></div>
+
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">1</span>
+                    <div><h2>Hizmet ve Hekim</h2><p>Randevunun kliniği (@mevcut.KlinikAd) değiştirilemez</p></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="HizmetId" class="ap-label">Hizmet</label>
+                        <div class="ap-field">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            <select asp-for="HizmetId" class="ap-input">
+                                @foreach (var h in hizmetler)
+                                {
+                                    <option value="@h.HizmetId" selected="@(h.HizmetId == Model.HizmetId)">@h.Ad (@h.SureDakika dk · @RandevuBilgi.Ucret(h.Ucret) ₺)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="VeterinerId" class="ap-label">Hekim</label>
+                        <div class="ap-field">
+                            <i class="bi bi-person-badge"></i>
+                            <select asp-for="VeterinerId" class="ap-input"></select>
+                        </div>
+                        <span class="ap-hint">Yalnızca seçilen hizmeti veren hekimler listelenir.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ap-panel">
+                <div class="ap-panel-head">
+                    <span class="ap-step">2</span>
+                    <div><h2>Tarih ve Saat</h2><p>Çakışmayan, hekimin müsait olduğu saatler</p></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Tarih" class="ap-label">Tarih</label>
+                        <div class="ap-field">
+                            <i class="bi bi-calendar-event"></i>
+                            <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="ap-input"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(60).ToString("yyyy-MM-dd")" />
+                        </div>
+                    </div>
+                </div>
+
+                <label class="ap-label">Saat</label>
+                <div class="ap-saat-grid" id="saatListe"></div>
+            </div>
+
+            <div class="ap-form-actions">
+                <a asp-action="RandevuDetail" asp-route-id="@Model.RandevuId" class="ap-btn ap-btn-light">Vazgeç</a>
+                <button type="submit" class="ap-btn ap-btn-primary"><i class="bi bi-check2-circle"></i> Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ap-preview">
+                <div class="ap-preview-label"><i class="bi bi-heart"></i> Hayvan ve Sahibi</div>
+                <div class="ap-card">
+                    <div class="ap-card-top mb-2">
+                        <div class="ap-avatar"><i class="bi bi-heart-pulse"></i></div>
+                        <div>
+                            <h3 class="ap-card-title">@mevcut.EvcilHayvanAd</h3>
+                            <span class="ap-tag teal">@mevcut.EvcilHayvanTur</span>
+                        </div>
+                    </div>
+                    <ul class="ap-info mb-0">
+                        <li><i class="bi bi-person"></i><span>@mevcut.SahipAdSoyad</span></li>
+                        <li><i class="bi bi-envelope"></i><span>@(mevcut.SahipEmail ?? "—")</span></li>
+                        <li><i class="bi bi-telephone"></i><span>@(mevcut.SahipTelefon ?? "—")</span></li>
+                    </ul>
+                </div>
+
+                <div class="ap-tip">
+                    <h4><i class="bi bi-lightbulb"></i> Bilgi</h4>
+                    <ul>
+                        <li>Randevunun durumu (<b>@RandevuBilgi.Metin(mevcut.Durum)</b>) korunur.</li>
+                        <li>Hizmet aynı kalırsa ilk ücret korunur; değişirse yeni hizmetin ücreti uygulanır.</li>
+                        <li>Hayvan değiştirilemez.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="adminRandevuVeri">@Html.Raw(Json.Serialize((object)ViewBag.DuzenlemeVerisi))</script>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin-randevu-form.js" asp-append-version="true"></script>
+}

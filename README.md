@@ -301,18 +301,20 @@ Uygulama, [Model Context Protocol](https://modelcontextprotocol.io) uyumlu bir s
 | `randevularim` | okuma | Yaklaşan veya geçmiş randevular (`IRandevuService`) |
 | `randevu_olustur` | **yazma** | Yeni randevu oluşturur; çakışma ve sahiplik kontrolleri servis katmanında (`IRandevuService`) |
 
-### İstemci yapılandırması (VS Code `.vscode/mcp.json`)
+### İstemci yapılandırması (VS Code + GitHub Copilot)
+Proje kök klasörüne `.mcp.json` dosyası oluşturulur (dosya anahtar içerdiği için `.gitignore` ile dışlanmıştır):
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "veteriner-klinigi": {
       "type": "http",
-      "url": "https://localhost:7072/mcp",
+      "url": "http://localhost:5201/mcp",
       "headers": { "Authorization": "Bearer vk_ANAHTARINIZ" }
     }
   }
 }
 ```
+Ardından Copilot Chat **Agent** modunda açılır ve doğal dille soru sorulur (örn. *"Hayvanlarımın aşı durumu nasıl?"*).
 
 ### Örnek kullanım
 
@@ -359,3 +361,4 @@ Asistanın yaptığı çağrılar:
 | **Muayene notu girişi** ![](docs/ekranlar/07-muayene-notu.png) | **Admin dashboard** ![](docs/ekranlar/08-dashboard.png) |
 | **Admin randevu yönetimi** ![](docs/ekranlar/09-admin-randevular.png) | **Swagger (REST API)** ![](docs/ekranlar/10-swagger.png) |
 | **Yapay Zekâ Erişimi (MCP)** ![](docs/ekranlar/11-mcp-erisim.png) | **Yetkisiz erişim denemesi** ![](docs/ekranlar/12-yetki-testi.png) |
+| **MCP: aşı sorgusu (VS Code Copilot)** ![](docs/ekranlar/13-mcp-vscode-asi.png) | **MCP: randevu oluşturma** ![](docs/ekranlar/14-mcp-vscode-randevu.png) |

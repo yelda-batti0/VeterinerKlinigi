@@ -364,3 +364,5 @@ FodyWeavers.xsd
 
 # Kullanıcıların yüklediği dosyalar
 wwwroot/uploads/
+
+.mcp.json

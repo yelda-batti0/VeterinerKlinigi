@@ -353,12 +353,43 @@ Asistanın yaptığı çağrılar:
 
 > Görseller `docs/ekranlar/` klasöründedir.
 
+### Ana Sayfa
 | | |
 |---|---|
-| **Ana sayfa** ![](docs/ekranlar/01-anasayfa.png) | **Randevu sihirbazı** ![](docs/ekranlar/02-randevu-sihirbazi.png) |
-| **Hayvanlarım** ![](docs/ekranlar/03-hayvanlarim.png) | **Aşı takvimi** ![](docs/ekranlar/04-asi-takvimi.png) |
-| **Randevu detayı (üye)** ![](docs/ekranlar/05-randevu-detay.png) | **Hekim paneli** ![](docs/ekranlar/06-hekim-paneli.png) |
-| **Muayene notu girişi** ![](docs/ekranlar/07-muayene-notu.png) | **Admin dashboard** ![](docs/ekranlar/08-dashboard.png) |
-| **Admin randevu yönetimi** ![](docs/ekranlar/09-admin-randevular.png) | **Swagger (REST API)** ![](docs/ekranlar/10-swagger.png) |
-| **Yapay Zekâ Erişimi (MCP)** ![](docs/ekranlar/11-mcp-erisim.png) | **Yetkisiz erişim denemesi** ![](docs/ekranlar/12-yetki-testi.png) |
-| **MCP: aşı sorgusu (VS Code Copilot)** ![](docs/ekranlar/13-mcp-vscode-asi.png) | **MCP: randevu oluşturma** ![](docs/ekranlar/14-mcp-vscode-randevu.png) |
+| ![](docs/ekranlar/anasayfa-1.png) | ![](docs/ekranlar/anasayfa-2.png) |
+| ![](docs/ekranlar/anasayfa-3.png) | ![](docs/ekranlar/anasayfa-4.png) |
+| ![](docs/ekranlar/anasayfa-5.png) | ![](docs/ekranlar/anasayfa-6.png) |
+| ![](docs/ekranlar/anasayfa-7.png) | ![](docs/ekranlar/anasayfa-8.png) |
+
+### Giriş
+| **Giriş Yap** | **Veteriner Girişi** |
+|---|---|
+| ![](docs/ekranlar/girisyap.png) | ![](docs/ekranlar/veterinergiris.png) |
+
+### Üye Paneli
+| | |
+|---|---|
+| ![](docs/ekranlar/uyepaneli-1.png) | ![](docs/ekranlar/uyepaneli-2.png) |
+
+### Admin Paneli
+| **Dashboard** | |
+|---|---|
+| ![](docs/ekranlar/dashboard-1.png) | ![](docs/ekranlar/dashboard-2.png) |
+| ![](docs/ekranlar/dashboard-3.png) | |
+
+| **Klinikler** | **Hizmetler** |
+|---|---|
+| ![](docs/ekranlar/adminpaneli-klinikler.png) | ![](docs/ekranlar/adminpaneli-hizmetler.png) |
+
+| **Veterinerler** | **Uzmanlık Alanları** |
+|---|---|
+| ![](docs/ekranlar/adminpaneli-veterinerler.png) | ![](docs/ekranlar/adminpaneli-uzmanlik.png) |
+
+| **Randevu Yönetimi** |
+|---|
+| ![](docs/ekranlar/adminpaneli-randevular.png) |
+
+### MCP — Yapay Zekâ Asistanı (VS Code Copilot)
+| **Aşı sorgusu** | **Randevu oluşturma (veri yazma)** |
+|---|---|
+| ![](docs/ekranlar/13-mcp-vscode-asi.png) | ![](docs/ekranlar/14-mcp-vscode-randevu.png) |

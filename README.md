@@ -4,7 +4,8 @@ Sakarya Üniversitesi **Web Programlama** dersi dönem projesi.
 
 | | |
 |---|---|
-| **Öğrenci** | Yelda Battı — `B241200023` | 1. Öğretim A Grubu | 
+| **Öğrenci** | Yelda Battı — `B241200023` | 
+| **Ders Grubu** | 1. Öğretim A Grubu |
 | **Github Bağlantısı** | https://github.com/yelda-batti0/VeterinerKlinigi.git
 | **Teknolojiler** | ASP.NET Core MVC (.NET 10), Entity Framework Core (Code First), SQL Server, ASP.NET Core Identity, AutoMapper, Bootstrap 5, jQuery, Chart.js, Swagger, Model Context Protocol (MCP) |
 

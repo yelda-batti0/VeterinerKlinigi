@@ -4,7 +4,8 @@ Sakarya Üniversitesi **Web Programlama** dersi dönem projesi.
 
 | | |
 |---|---|
-| **Öğrenci** | Yelda Battı — `B241200023` |
+| **Öğrenci** | Yelda Battı — `B241200023` | 1. Öğretim A Grubu | 
+| **Github Bağlantısı** | https://github.com/yelda-batti0/VeterinerKlinigi.git
 | **Teknolojiler** | ASP.NET Core MVC (.NET 10), Entity Framework Core (Code First), SQL Server, ASP.NET Core Identity, AutoMapper, Bootstrap 5, jQuery, Chart.js, Swagger, Model Context Protocol (MCP) |
 
 Evcil hayvan sahiplerinin klinik / hizmet / hekim seçerek online randevu alabildiği; hekimlerin randevuları onaylayıp muayene notu girdiği; yöneticinin tüm sistemi yönettiği bir web uygulaması. Uygulama ayrıca bir **REST API** ve yapay zekâ asistanlarının bağlanabildiği bir **MCP sunucusu** sunar. MVC, API ve MCP **aynı servis katmanını** (`IRandevuService`) kullanır.

@@ -25,6 +25,11 @@
 
             <!-- Sağ taraf -->
             <div class="d-flex align-items-center gap-2">
+                <!-- Tam ekran -->
+                <button type="button" class="tam-ekran-btn" data-tam-ekran title="Tam ekran" aria-label="Tam ekran">
+                    <span class="material-symbols-outlined">fullscreen</span>
+                </button>
+
                 @if (Model == null)
                 {
                     <a asp-controller="Hesap" asp-action="Login" class="btn-vk btn-vk-ghost d-none d-sm-inline-flex">Giriş Yap</a>
@@ -44,15 +49,14 @@
                                 <li><hr class="dropdown-divider" /></li>
                             }
 
-                                                        @if (User.IsInRole(Roller.Veteriner))
+                            @if (User.IsInRole(Roller.Veteriner))
                             {
                                 <li><a class="dropdown-item" asp-controller="VeterinerPanel" asp-action="Index"><span class="material-symbols-outlined me-2" style="font-size:18px">space_dashboard</span>Hekim Paneli</a></li>
                                 <li><a class="dropdown-item" asp-controller="VeterinerPanel" asp-action="RandevuList"><span class="material-symbols-outlined me-2" style="font-size:18px">event_note</span>Randevularım</a></li>
                                 <li><hr class="dropdown-divider" /></li>
                             }
 
-
-                                                                                    @if (User.IsInRole(Roller.Uye))
+                            @if (User.IsInRole(Roller.Uye))
                             {
                                 <li><a class="dropdown-item" asp-controller="Randevu" asp-action="CreateRandevu"><span class="material-symbols-outlined me-2" style="font-size:18px">add_circle</span>Randevu Al</a></li>
                                 <li><a class="dropdown-item" asp-controller="Randevu" asp-action="RandevuList"><span class="material-symbols-outlined me-2" style="font-size:18px">event_note</span>Randevularım</a></li>
@@ -85,15 +89,13 @@
                 <a class="@Aktif("Klinikler")" asp-controller="Default" asp-action="Klinikler">Klinikler</a>
                 <a class="@Aktif("Veterinerler")" asp-controller="Default" asp-action="Veterinerler">Veterinerler</a>
 
-                                            @if (User.IsInRole(Roller.Veteriner))
-                            {
-                                <li><a class="dropdown-item" asp-controller="VeterinerPanel" asp-action="Index"><span class="material-symbols-outlined me-2" style="font-size:18px">space_dashboard</span>Hekim Paneli</a></li>
-                                <li><a class="dropdown-item" asp-controller="VeterinerPanel" asp-action="RandevuList"><span class="material-symbols-outlined me-2" style="font-size:18px">event_note</span>Randevularım</a></li>
-                                <li><hr class="dropdown-divider" /></li>
-                            }
+                @if (User.IsInRole(Roller.Veteriner))
+                {
+                    <a asp-controller="VeterinerPanel" asp-action="Index">Hekim Paneli</a>
+                    <a asp-controller="VeterinerPanel" asp-action="RandevuList">Randevularım</a>
+                }
 
-
-                                                @if (User.IsInRole(Roller.Uye))
+                @if (User.IsInRole(Roller.Uye))
                 {
                     <a asp-controller="Randevu" asp-action="CreateRandevu">Randevu Al</a>
                     <a asp-controller="Randevu" asp-action="RandevuList">Randevularım</a>

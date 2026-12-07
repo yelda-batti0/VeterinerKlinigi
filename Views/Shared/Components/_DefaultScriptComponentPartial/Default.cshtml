@@ -17,7 +17,7 @@
 
     $(function () {
 
-                // ---------- Tüm klinikler / hizmetler / veterinerler: arama ve filtre ----------
+        // ---------- Tüm klinikler / hizmetler / veterinerler: arama ve filtre ----------
         var $listeAra = $('#listeAra');
         if ($listeAra.length) {
             var $listeSecim = $('#listeSecim');
@@ -41,7 +41,8 @@
 
                 $('[data-ara]').each(function () {
                     var $i = $(this);
-                    var goster = (!q || String($i.data('ara')).indexOf(q) > -1)
+                    var metin = String($i.data('ara') || '').toLocaleLowerCase('tr-TR');
+                    var goster = (!q || metin.indexOf(q) > -1)
                         && (!secim || String($i.data('secim')) === secim)
                         && (durum === 'hepsi' || $i.data('durum') === durum);
                     $i.toggleClass('d-none', !goster);
@@ -76,20 +77,19 @@
         setTimeout(function () { $('.site-alert').fadeOut(400); }, 4000);
     });
 
-            /        // Şifreyi göster / gizle (data-sifre-goster="InputId")
-        $(document).on('click', '[data-sifre-goster]', function () {
-            var $input = $('#' + $(this).data('sifre-goster'));
-            var gizli = $input.attr('type') === 'password';
-            $input.attr('type', gizli ? 'text' : 'password');
+    // Şifreyi göster / gizle (data-sifre-goster="InputId")
+    $(document).on('click', '[data-sifre-goster]', function () {
+        var $input = $('#' + $(this).data('sifre-goster'));
+        var gizli = $input.attr('type') === 'password';
+        $input.attr('type', gizli ? 'text' : 'password');
 
-            var $ikon = $(this).find('.material-symbols-outlined');
-            if ($ikon.length) {
-                $ikon.text(gizli ? 'visibility_off' : 'visibility');
-            } else {
-                $(this).find('i').toggleClass('bi-eye bi-eye-slash');
-            }
-        });
-
+        var $ikon = $(this).find('.material-symbols-outlined');
+        if ($ikon.length) {
+            $ikon.text(gizli ? 'visibility_off' : 'visibility');
+        } else {
+            $(this).find('i').toggleClass('bi-eye bi-eye-slash');
+        }
+    });
 </script>
 
 <script>
@@ -265,6 +265,62 @@
             if (mesgul) return;
             $govde.html(ilkHali);
             $('[data-sss-soru]').removeClass('aktif sorulan');
+        });
+    })();
+
+</script>
+
+<script>
+    // "Animasyonları azalt" tercihi açıksa hero videosu oynamasın
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.hero-video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    }
+</script>
+
+<script>
+    // Karşılaştırma bölümü: ekrana gelince satırlar sırayla belirsin
+    (function () {
+        var bolum = document.querySelector('[data-karsi]');
+        if (!bolum || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window)) return;
+
+        bolum.classList.add('animasyonlu');
+        var gozlemci = new IntersectionObserver(function (girisler) {
+            if (girisler[0].isIntersecting) {
+                bolum.classList.add('gorundu');
+                gozlemci.disconnect();
+            }
+        }, { threshold: 0.15 });
+        gozlemci.observe(bolum);
+    })();
+</script>
+
+        <script>
+    // Tam ekran aç / kapat
+    (function () {
+        var butonlar = document.querySelectorAll('[data-tam-ekran]');
+        if (!butonlar.length) return;
+
+        // Tarayıcı desteklemiyorsa (ör. iPhone Safari) butonu gizle
+        if (!document.fullscreenEnabled) {
+            butonlar.forEach(function (b) { b.style.display = 'none'; });
+            return;
+        }
+
+        butonlar.forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen();
+            });
+        });
+
+        // Esc ile çıkılsa bile simge doğru kalsın
+        document.addEventListener('fullscreenchange', function () {
+            var tam = !!document.fullscreenElement;
+            butonlar.forEach(function (b) {
+                b.querySelector('.material-symbols-outlined').textContent = tam ? 'fullscreen_exit' : 'fullscreen';
+                b.title = tam ? 'Tam ekrandan çık' : 'Tam ekran';
+            });
         });
     })();
 </script>

@@ -1,0 +1,118 @@
+﻿@{
+    // (ikon, başlık, açıklama) — sol: VetKlinik, sağ: geleneksel yöntem
+    var satirlar = new[]
+    {
+        new { IyiIkon = "event_available", IyiBaslik = "7/24 online randevu",
+              IyiMetin = "Gece ya da hafta sonu, birkaç tıkla randevunuzu oluşturun.",
+              KotuIkon = "phone_in_talk", KotuBaslik = "Telefona bağlı randevu",
+              KotuMetin = "Yalnızca mesai saatinde, çoğu zaman meşgul hatla." },
+
+        new { IyiIkon = "schedule", IyiBaslik = "Boş saatler anında görünür",
+              IyiMetin = "Hekimin uygun saatleri gerçek zamanlı listelenir.",
+              KotuIkon = "call_missed", KotuBaslik = "\"Hangi saat boş?\" trafiği",
+              KotuMetin = "Uygun saati bulmak için defalarca arama." },
+
+        new { IyiIkon = "event_busy", IyiBaslik = "Çakışmasız takvim",
+              IyiMetin = "Aynı saate iki randevu verilmez; bekleme yok.",
+              KotuIkon = "groups", KotuBaslik = "Üst üste binen randevular",
+              KotuMetin = "Bekleme salonunda uzun kuyruklar." },
+
+        new { IyiIkon = "vaccines", IyiBaslik = "Dijital aşı takvimi",
+              IyiMetin = "Yaklaşan ve geciken dozlar otomatik takip edilir.",
+              KotuIkon = "assignment_late", KotuBaslik = "Kaybolan aşı karnesi",
+              KotuMetin = "Doz tarihleri unutulur, aşılar gecikir." },
+
+        new { IyiIkon = "clinical_notes", IyiBaslik = "Muayene geçmişi tek yerde",
+              IyiMetin = "Hekim notları ve önceki tedaviler her an elinizde.",
+              KotuIkon = "history_toggle_off", KotuBaslik = "Hatırlanmayan geçmiş",
+              KotuMetin = "Her muayenede her şey baştan anlatılır." },
+
+        new { IyiIkon = "notifications_active", IyiBaslik = "Şeffaf randevu durumu",
+              IyiMetin = "Onay bekliyor, onaylandı, tamamlandı; hepsi görünür.",
+              KotuIkon = "help", KotuBaslik = "Belirsiz randevular",
+              KotuMetin = "Randevunun onaylanıp onaylanmadığı bilinmez." },
+
+        new { IyiIkon = "compare_arrows", IyiBaslik = "Klinik ve hekim karşılaştırma",
+              IyiMetin = "Uzmanlık, hizmet, süre ve ücretler tek ekranda.",
+              KotuIkon = "travel_explore", KotuBaslik = "Dağınık bilgi",
+              KotuMetin = "Ücret ve uzmanlık için tek tek araştırma." },
+
+        new { IyiIkon = "smart_toy", IyiBaslik = "Yapay zekâ asistanı",
+              IyiMetin = "\"Aşıları ne durumda?\" diye sorun, asistan yanıtlasın.",
+              KotuIkon = "hourglass_empty", KotuBaslik = "Kliniğe bağımlılık",
+              KotuMetin = "Her bilgi için kliniğe ulaşmak gerekir." }
+    };
+}
+
+<section class="section karsi-bolum" data-karsi>
+    <div class="site-px">
+        <div class="karsi-baslik">
+            <span class="eyebrow">Neden VetKlinik?</span>
+            <h2>Dostunuzun sağlığını <span>dijitalde</span> takip etmenin farkı</h2>
+            <p>Telefon trafiği, kaybolan aşı karneleri ve belirsiz randevular geride kaldı. VetKlinik ile tüm süreç tek bir yerde.</p>
+        </div>
+
+        <div class="karsi-grid">
+            <!-- VetKlinik ile -->
+            <div class="karsi-kolon iyi">
+                <div class="karsi-kolon-ust">
+                    <span class="karsi-rozet"><span class="material-symbols-outlined">check</span></span>
+                    <div class="flex-grow-1">
+                        <small>Önerilen Modern Çözüm</small>
+                        <h3>VetKlinik ile <em>Dijital</em></h3>
+                    </div>
+                    <span class="karsi-etiket iyi"><span class="material-symbols-outlined">verified_user</span>Güvenli</span>
+                </div>
+                <div class="karsi-liste">
+                    @for (int i = 0; i < satirlar.Length; i++)
+                    {
+                        var s = satirlar[i];
+                        <div class="karsi-satir" style="--i:@i">
+                            <span class="karsi-no">@(i + 1)</span>
+                            <span class="karsi-ikon"><span class="material-symbols-outlined">@s.IyiIkon</span></span>
+                            <div class="karsi-metin">
+                                <strong>@s.IyiBaslik</strong>
+                                <span>@s.IyiMetin</span>
+                            </div>
+                            <span class="karsi-isaret iyi"><span class="material-symbols-outlined">check</span></span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Geleneksel -->
+            <div class="karsi-kolon kotu">
+                <div class="karsi-kolon-ust">
+                    <span class="karsi-rozet"><span class="material-symbols-outlined">block</span></span>
+                    <div class="flex-grow-1">
+                        <small>Geleneksel &amp; Manuel</small>
+                        <h3>Telefon ve Kâğıtla</h3>
+                    </div>
+                    <span class="karsi-etiket kotu"><span class="material-symbols-outlined">warning</span>Zaman kaybı</span>
+                </div>
+                <div class="karsi-liste">
+                    @for (int i = 0; i < satirlar.Length; i++)
+                    {
+                        var s = satirlar[i];
+                        <div class="karsi-satir" style="--i:@i">
+                            <span class="karsi-no">@(i + 1)</span>
+                            <span class="karsi-ikon"><span class="material-symbols-outlined">@s.KotuIkon</span></span>
+                            <div class="karsi-metin">
+                                <strong>@s.KotuBaslik</strong>
+                                <span>@s.KotuMetin</span>
+                            </div>
+                            <span class="karsi-isaret kotu"><span class="material-symbols-outlined">close</span></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a asp-controller="Randevu" asp-action="CreateRandevu" class="btn-vk btn-vk-primary btn-vk-lg">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span>Hemen Randevu Al</span>
+            </a>
+        </div>
+    </div>
+</section>

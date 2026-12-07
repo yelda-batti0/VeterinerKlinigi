@@ -1619,5 +1619,80 @@
     .mcp-yazar { font-size: .65rem; font-weight: 800; color: #7a4f01; background: #fff4d6; padding: .1rem .45rem; border-radius: 999px; margin-left: .3rem; }
 
 
+        /* =========================================
+       KARŞILAŞTIRMA (VetKlinik / Geleneksel)
+       ========================================= */
+    .karsi-baslik { max-width: 760px; margin: 0 auto 3rem; text-align: center; }
+    .karsi-baslik h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; letter-spacing: -.02em; margin: .5rem 0 1rem; }
+    .karsi-baslik h2 span { color: var(--primary); }
+    .karsi-baslik p { color: var(--text-muted); font-size: 1.05rem; margin: 0; }
+
+    .karsi-grid { display: grid; grid-template-columns: 1fr 1fr; max-width: 1180px; margin: 0 auto; align-items: stretch; }
+    .karsi-kolon { border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; }
+
+    /* Sol: öne çıkan */
+    .karsi-kolon.iyi { position: relative; z-index: 2; background: #f3fbfa; border: 2px solid var(--primary); box-shadow: 0 24px 60px -18px rgba(0,104,95,.45); margin-right: -14px; }
+    /* Sağ: soluk */
+    .karsi-kolon.kotu { background: #e7eaee; padding-left: 14px; box-shadow: 0 18px 40px -24px rgba(15,23,42,.35); }
+
+    .karsi-kolon-ust { display: flex; align-items: center; gap: .9rem; padding: 1.4rem 1.5rem; }
+    .karsi-kolon-ust { min-height: 96px; }
+    .karsi-kolon.iyi .karsi-kolon-ust { background: linear-gradient(135deg, #00685f, #0d9488); color: #fff; }
+    .karsi-kolon.kotu .karsi-kolon-ust { background: linear-gradient(135deg, #1e2530, #3a2329); color: #fff; }
+    .karsi-kolon-ust small { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .karsi-kolon-ust h3 { margin: .15rem 0 0; font-size: 1.3rem; font-weight: 800; }
+    .karsi-kolon-ust h3 em { font-style: normal; font-size: .65rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fff; color: var(--primary); padding: .18rem .5rem; border-radius: 999px; vertical-align: middle; margin-left: .3rem; }
+    .karsi-rozet { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; }
+    .karsi-kolon.iyi .karsi-rozet { background: #fff; color: var(--primary); }
+    .karsi-kolon.kotu .karsi-rozet { background: rgba(255,255,255,.08); color: #ff6b81; }
+    .karsi-etiket { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+    .karsi-etiket .material-symbols-outlined { font-size: 16px; }
+    .karsi-etiket.iyi { background: #fff; color: var(--primary); }
+    .karsi-etiket.kotu { background: rgba(255,77,109,.15); color: #ff8fa3; border: 1px solid rgba(255,77,109,.35); }
+
+     .karsi-liste { display: grid; gap: .7rem; padding: 1.1rem; flex: 1; grid-auto-rows: 1fr; }
+    .karsi-satir { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; border-radius: 16px; }
+    .karsi-kolon.iyi .karsi-satir { background: #fff; box-shadow: 0 2px 10px rgba(0,104,95,.06); }
+    .karsi-kolon.kotu .karsi-satir { background: rgba(255,255,255,.45); }
+    .karsi-no { width: 22px; flex-shrink: 0; text-align: center; font-weight: 800; font-size: .9rem; }
+    .karsi-kolon.iyi .karsi-no { color: var(--primary); }
+    .karsi-kolon.kotu .karsi-no { color: #8a94a3; }
+    .karsi-ikon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; }
+    .karsi-ikon .material-symbols-outlined { font-size: 21px; }
+    .karsi-kolon.iyi .karsi-ikon { background: rgba(137,245,231,.35); color: var(--primary); }
+    .karsi-kolon.kotu .karsi-ikon { background: rgba(255,255,255,.55); color: #9aa3af; }
+    .karsi-metin { flex: 1; min-width: 0; }
+    .karsi-metin strong { display: block; font-size: .95rem; font-weight: 800; }
+    .karsi-metin span { display: block; font-size: .82rem; margin-top: .1rem; }
+    .karsi-kolon.iyi .karsi-metin strong { color: var(--text); }
+    .karsi-kolon.iyi .karsi-metin span { color: var(--text-muted); }
+    .karsi-kolon.kotu .karsi-metin strong { color: #4b5563; }
+    .karsi-kolon.kotu .karsi-metin span { color: #7b8492; }
+    .karsi-isaret { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+    .karsi-isaret .material-symbols-outlined { font-size: 20px; font-weight: 700; }
+    .karsi-isaret.iyi { background: var(--primary); }
+    .karsi-isaret.kotu { background: #f43f5e; }
+
+    /* Kaydırınca sırayla belirme */
+    .karsi-bolum.animasyonlu .karsi-satir { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; transition-delay: calc(var(--i) * 70ms); }
+    .karsi-bolum.animasyonlu .karsi-kolon.kotu .karsi-satir { transition-delay: calc(var(--i) * 70ms + 140ms); }
+    .karsi-bolum.animasyonlu.gorundu .karsi-satir { opacity: 1; transform: none; }
+
+    @@media (max-width: 991.98px) {
+        .karsi-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+        .karsi-kolon.iyi { margin-right: 0; }
+        .karsi-kolon.kotu { margin-top: 0; padding-left: 0; }
+    }
+    @@media (max-width: 575.98px) {
+        .karsi-kolon-ust { flex-wrap: wrap; }
+        .karsi-kolon-ust { min-height: 96px; }
+        .karsi-no { display: none; }
+    }
+
+        /* ============ TAM EKRAN BUTONU ============ */
+    .tam-ekran-btn { width: 42px; height: 42px; border: 0; border-radius: 12px; background: var(--surface-low); color: var(--text); display: inline-grid; place-items: center; transition: .2s; margin-right: .5rem; }
+    .tam-ekran-btn:hover { background: var(--primary); color: #fff; }
+    .tam-ekran-btn .material-symbols-outlined { font-size: 22px; }
+
 </style>
 
